@@ -5,18 +5,23 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
-// The on-screen controls, laid out as the original Xbox pad's: the left stick walks, the four face buttons and White
-// and Black are the pad's, and a finger held on the right is the right stick. Drawn as a phone game's are, see-through
-// with a white rim, brighter and a little smaller while held. A view over the game: each control is an image
-// (res/drawable-nodpi, made by tools/controls_art.py), drawn again only when something changes, and what the fingers
-// hold goes to the game over JNI (native/touch.cpp), so the game's thread draws nothing for them. The layout, each
-// control's place and size, is native's, in the settings file; in the layout editor a finger moves a control and the
-// editor's bar sizes it.
+// The on-screen HUD ("Block Night"): every control is an instrument face drawn here in real time -- dark glass, an
+// accent rim per action, three slow compass arcs, a white action picture and a PT-BR action word (SOCO, CHUTE,
+// AGARRAR, CORRER, DEFENDER, PESADO, ALVO, INICIAR, VOLTAR) -- no Xbox pad letters anywhere. Each press animates:
+// the face springs in with a little overshoot, its icon pops, a halo lights up, the arcs speed up and a ripple with
+// six sparks runs out from the finger. The touch goes to the game over JNI (native/touch.cpp) on the event itself
+// (unbuffered dispatch, so Android does not hold it for the next frame); the view only redraws while something moves.
 @SuppressLint("ViewConstructor")
 class TouchControls extends View {
 
@@ -32,9 +37,10 @@ class TouchControls extends View {
     static final int STICK = 0, A = 1, B = 2, X = 3, Y = 4, DPAD = 5, START = 6, BACK = 7, LT = 8, RT = 9, L3 = 10,
             R3 = 11, GEAR = 12, WHITE = 13, BLACK = 14, RSTICK = 15, HARD_PUNCH = 16, HARD_KICK = 17,
             HARD_GRAB = 18, UNITS = 19;
-    static final String[] NAMES = {"STICK", "A (GRAB)", "B (RUN)", "X (KICK)", "Y (PUNCH)", "D-PAD", "START", "BACK", "LT (HARD)", "RT (BLOCK)", "L3", "R3",
-            "SETTINGS", "WHITE (TARGET)", "BLACK", "RIGHT STICK", "HARD PUNCH", "HARD KICK",
-            "HARD GRAB"};
+    // the layout editor's names, by the action each control does (never by pad button)
+    static final String[] NAMES = {"MOVER", "AGARRAR", "CORRER", "CHUTE", "SOCO", "D-PAD", "INICIAR", "VOLTAR",
+            "PESADO", "DEFENDER", "L3", "R3", "AJUSTES", "ALVO", "BLACK", "CÂMERA", "SOCO FORTE", "CHUTE FORTE",
+            "AGARRAR FORTE"};
 
     // the pad's buttons as input::Pad has them: the digital ones' bits, and the analog ones' places
     private static final int UP = 1, DOWN = 1 << 1, LEFT = 1 << 2, RIGHT = 1 << 3, BIT_START = 1 << 4,
@@ -58,19 +64,72 @@ class TouchControls extends View {
     // the panel's RIGHT STICK
     private static final int FLOATING = 0, FIXED = 1, SWIPE = 2;
 
-    // an image is its control's radius 100 in a 260 box: drawn this many radii out from the centre
-    private static final float ART = 1.3f;
-    // a held control is drawn this much smaller, as if pressed in
-    private static final float HELD = 0.93f;
+    // ---------------------------------------------------------------- the palette: one accent per action
+    private static final int AMBER = 0xFFFFB347, ICE = 0xFF7FD7FF, MINT = 0xFF8BE6A8, VIOLET = 0xFFB69CFF,
+            CYAN = 0xFF6FE3E1, FIRE = 0xFFFF8A4C, STEEL = 0xFFDCE6F2, GOLD = 0xFFF2C14E, SNOW = 0xFFEAF7FF;
+    private static final int[] ACCENT = new int[UNITS];
+    private static final int[] LITE = new int[UNITS];  // the label tint: the accent lifted 40% toward white
+    private static final String[] LABEL = new String[UNITS];
+    private static final String[][] LABEL_LINES = new String[UNITS][];  // two-line caption for the long "FORTE" names
+    private static final int[] ICON_RES = new int[UNITS];
+    static {
+        ACCENT[STICK] = STEEL; ACCENT[RSTICK] = ICE; ACCENT[DPAD] = STEEL;
+        ACCENT[A] = MINT; ACCENT[B] = VIOLET; ACCENT[X] = ICE; ACCENT[Y] = AMBER;
+        ACCENT[LT] = FIRE; ACCENT[RT] = CYAN; ACCENT[WHITE] = SNOW; ACCENT[START] = GOLD; ACCENT[BACK] = STEEL;
+        ACCENT[GEAR] = STEEL; ACCENT[L3] = STEEL; ACCENT[R3] = STEEL; ACCENT[BLACK] = STEEL;
+        ACCENT[HARD_PUNCH] = 0xFFFF9E3D; ACCENT[HARD_KICK] = 0xFF6FC4FF; ACCENT[HARD_GRAB] = 0xFF7FE8BC;
+        LABEL[A] = "AGARRAR"; LABEL[B] = "CORRER"; LABEL[X] = "CHUTE"; LABEL[Y] = "SOCO";
+        LABEL[LT] = "PESADO"; LABEL[RT] = "DEFENDER"; LABEL[WHITE] = "ALVO";
+        LABEL[START] = "INICIAR"; LABEL[BACK] = "VOLTAR";
+        LABEL[HARD_PUNCH] = "SOCO FORTE"; LABEL[HARD_KICK] = "CHUTE FORTE"; LABEL[HARD_GRAB] = "AGARRAR FORTE";
+        LABEL_LINES[HARD_PUNCH] = new String[]{"SOCO", "FORTE"};
+        LABEL_LINES[HARD_KICK] = new String[]{"CHUTE", "FORTE"};
+        LABEL_LINES[HARD_GRAB] = new String[]{"AGARRAR", "FORTE"};
+        for (int u = 0; u < UNITS; u++) {
+            int a = ACCENT[u];
+            int r = Color.red(a), g = Color.green(a), b = Color.blue(a);
+            LITE[u] = Color.rgb(r + (255 - r) * 2 / 5, g + (255 - g) * 2 / 5, b + (255 - b) * 2 / 5);
+        }
+        ICON_RES[A] = R.drawable.hud_agarrar; ICON_RES[B] = R.drawable.hud_correr; ICON_RES[X] = R.drawable.hud_chute;
+        ICON_RES[Y] = R.drawable.hud_soco; ICON_RES[LT] = R.drawable.hud_pesado; ICON_RES[RT] = R.drawable.hud_defender;
+        ICON_RES[WHITE] = R.drawable.hud_alvo; ICON_RES[START] = R.drawable.hud_iniciar;
+        ICON_RES[BACK] = R.drawable.hud_voltar; ICON_RES[GEAR] = R.drawable.hud_engrenagem;
+        ICON_RES[HARD_PUNCH] = R.drawable.hud_soco; ICON_RES[HARD_KICK] = R.drawable.hud_chute;
+        ICON_RES[HARD_GRAB] = R.drawable.hud_agarrar;
+    }
+
+    // the animation slots: the controls, then the four D-pad arrows
+    private static final int ANIM = UNITS + 4;
+    private static final long POP_NS = 400_000_000L, RIPPLE_NS = 430_000_000L;
+    private static final int RIPPLES = 12;
 
     private final DefJamActivity activity;
     private final float[] ux = new float[UNITS], uy = new float[UNITS], scale = new float[UNITS];
-    private final Bitmap[][] art = new Bitmap[UNITS][2];  // each control normal and held
-    private final Bitmap[][] arrowArt = new Bitmap[4][2];
-    private Bitmap stickArt;
-    private Bitmap[] knobArt = new Bitmap[2];
-    private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
-    private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Bitmap[] icon = new Bitmap[UNITS];
+    private final float[] press = new float[ANIM], pressV = new float[ANIM], spin = new float[ANIM];
+    private final long[] downAt = new long[ANIM], upAt = new long[ANIM];
+    private final boolean[] wasDown = new boolean[ANIM];
+    private final float[] ripX = new float[RIPPLES], ripY = new float[RIPPLES];
+    private final int[] ripColor = new int[RIPPLES];
+    private final long[] ripT = new long[RIPPLES];
+    private int ripNext;
+    private boolean animating;
+    private long lastNs;
+    private final float density;
+
+    // paints, made once
+    private final Paint glass = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint tickPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+    private final Paint sparkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+    private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+    private final Paint editPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint chevronDark = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint chevronWhite = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path chevron = new Path();
     private final RectF dst = new RectF();
 
     // the panel's settings the controls read
@@ -98,8 +157,33 @@ class TouchControls extends View {
     TouchControls(DefJamActivity activity) {
         super(activity);
         this.activity = activity;
-        ring.setStyle(Paint.Style.STROKE);
-        load();
+        density = getResources().getDisplayMetrics().density;
+        glass.setStyle(Paint.Style.FILL);
+        ringPaint.setStyle(Paint.Style.STROKE);
+        arcPaint.setStyle(Paint.Style.STROKE);
+        arcPaint.setStrokeCap(Paint.Cap.ROUND);
+        tickPaint.setStyle(Paint.Style.STROKE);
+        tickPaint.setStrokeCap(Paint.Cap.ROUND);
+        sparkPaint.setStyle(Paint.Style.FILL);
+        editPaint.setStyle(Paint.Style.STROKE);
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        textPaint.setLetterSpacing(0.05f);
+        chevronDark.setStyle(Paint.Style.STROKE);
+        chevronDark.setStrokeCap(Paint.Cap.ROUND);
+        chevronDark.setStrokeJoin(Paint.Join.ROUND);
+        chevronDark.setColor(0xFF06111A);
+        chevronWhite.setStyle(Paint.Style.STROKE);
+        chevronWhite.setStrokeCap(Paint.Cap.ROUND);
+        chevronWhite.setStrokeJoin(Paint.Join.ROUND);
+        chevronWhite.setColor(0xFFF4FAFF);
+        chevron.moveTo(-0.50f, 0.26f);
+        chevron.lineTo(0f, -0.28f);
+        chevron.lineTo(0.50f, 0.26f);
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inScaled = false;
+        for (int u = 0; u < UNITS; u++)
+            if (ICON_RES[u] != 0) icon[u] = BitmapFactory.decodeResource(getResources(), ICON_RES[u], o);
         reloadLayout();
         reloadSettings();
     }
@@ -114,7 +198,7 @@ class TouchControls extends View {
             uy[i] = v[i * 3 + 1];
             scale[i] = v[i * 3 + 2];
         }
-        invalidate();
+        wake();
     }
 
     void reloadSettings() {
@@ -123,14 +207,14 @@ class TouchControls extends View {
         opacity = Math.max(20, Math.min(v[SettingsDialog.OPACITY], 100));
         cameraMode = Math.max(FLOATING, Math.min(v[SettingsDialog.CAMERA_MODE], SWIPE));
         sensitivity = Math.max(0.5f, Math.min(v[SettingsDialog.CAMERA] / 100f, 3f));
-        invalidate();
+        wake();
     }
 
     void setPad(boolean connected) {
         if (pad == connected) return;
         pad = connected;
         if (pad) releaseAll();
-        invalidate();
+        wake();
     }
 
     // what the fingers held lets go: the panel opened, the game went behind, or a controller took over
@@ -140,7 +224,7 @@ class TouchControls extends View {
         buttons = analog = macros = 0;
         lx = ly = rx = ry = 0;
         send();
-        invalidate();
+        wake();
     }
 
     // ---------------------------------------------------------------- the layout editor
@@ -150,14 +234,14 @@ class TouchControls extends View {
         this.editor = editor;
         editing = true;
         selected = drag = -1;
-        invalidate();
+        wake();
     }
 
     void endEdit() {
         editing = false;
         selected = drag = -1;
         editor = null;
-        invalidate();
+        wake();
     }
 
     // the editor's size bar: the selected control's size, written to the file when it is let go
@@ -165,7 +249,7 @@ class TouchControls extends View {
         if (selected < 0) return;
         scale[selected] = percent / 100f;
         nativeControlSet(selected, ux[selected], uy[selected], scale[selected], commit);
-        invalidate();
+        wake();
     }
 
     void resetLayout() {
@@ -188,6 +272,10 @@ class TouchControls extends View {
         return uy[u] * getHeight();
     }
 
+    private float dp(float v) {
+        return v * density;
+    }
+
     // a control's radius, its kind's times its own size: native/touch.cpp's sizes before it moved here
     private float radius(int u) {
         float k = side() * Math.max(0.5f, Math.min(scale[u], 1.5f));
@@ -197,7 +285,9 @@ class TouchControls extends View {
             case LT: case RT: return k * 0.06f;
             case DPAD: return k * 0.057f;  // an arrow's
             case GEAR: return k * 0.0322f * 1.3f;
-            default: return k * 0.052f;
+            // the three "FORTE" macros are a touch larger so their two-line captions and badges breathe
+            case HARD_PUNCH: case HARD_KICK: case HARD_GRAB: return k * 0.060f;
+            default: return k * 0.055f;
         }
     }
 
@@ -210,7 +300,7 @@ class TouchControls extends View {
         return cy(DPAD) + DIRS[a][1] * side() * scale[DPAD] * 0.100f;
     }
 
-    // the right stick's reach: the more sensitive, the shorter the drag to a full push
+    // the right stick's reach in a swipe
     private float camReach() {
         return side() * scale[RSTICK] * 0.10f / sensitivity;
     }
@@ -219,99 +309,406 @@ class TouchControls extends View {
         return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
     }
 
+    // ---------------------------------------------------------------- the animation clock
+
+    private void wake() {
+        if (!animating) lastNs = 0;  // a fresh idle start; while frames are already running keep the real clock
+        postInvalidateOnAnimation();
+    }
+
+    private int slotOfDown(int role) {
+        if (role == ROLE_STICK) return STICK;
+        if (role == ROLE_CAMERA) return RSTICK;
+        if (role >= ROLE_MACRO) return MACRO[role - ROLE_MACRO];
+        if (role >= ROLE_ARROW) return UNITS + (role - ROLE_ARROW);
+        if (role >= ROLE_ROUND) return ROUND[role - ROLE_ROUND];
+        return A + (role - ROLE_FACE);
+    }
+
+    private static int slotColor(int s) {
+        return s < UNITS ? ACCENT[s] : STEEL;
+    }
+
+    private boolean slotDown(int s) {
+        if (s >= UNITS) return (buttons & ARROW_BIT[s - UNITS]) != 0;
+        switch (s) {
+            case STICK:
+                for (int f = 0; f < fingers; f++) if (roles[f] == ROLE_STICK) return true;
+                return false;
+            case RSTICK:
+                for (int f = 0; f < fingers; f++) if (roles[f] == ROLE_CAMERA) return true;
+                return false;
+            default:
+                if (s >= A && s <= Y) return (analog & (1 << FACE_ANALOG[s - A])) != 0;
+                for (int i = 0; i < ROUND.length; i++)
+                    if (ROUND[i] == s)
+                        return ROUND_BIT[i] != 0 ? (buttons & ROUND_BIT[i]) != 0 : (analog & (1 << ROUND_ANALOG[i])) != 0;
+                for (int i = 0; i < MACRO.length; i++)
+                    if (MACRO[i] == s) return (macros & (1 << i)) != 0;
+        }
+        return false;
+    }
+
+    // springs, pops, spins and ripples; stops the frame loop once everything is at rest
+    private void step(long now) {
+        float dt = lastNs == 0 ? 0.016f : (now - lastNs) / 1e9f;
+        lastNs = now;
+        if (dt > 0.05f) dt = 0.05f;
+        boolean busy = false;
+        for (int s = 0; s < ANIM; s++) {
+            boolean down = slotDown(s);
+            if (down && !wasDown[s]) downAt[s] = now;
+            if (!down && wasDown[s]) upAt[s] = now;
+            wasDown[s] = down;
+            float target = down ? 1f : 0f;
+            float p = press[s], v = pressV[s];
+            v += ((target - p) * 420f - v * 30f) * dt;
+            p += v * dt;
+            if (p < 0f) { p = 0f; if (v < 0f) v = 0f; }
+            if (p > 1.3f) { p = 1.3f; if (v > 0f) v = 0f; }
+            press[s] = p;
+            pressV[s] = v;
+            if (Math.abs(target - p) > 0.003f || Math.abs(v) > 0.02f) busy = true;
+            if (down) spin[s] += dt * (1.2f + 2.6f * Math.min(p, 1f));
+            if (downAt[s] != 0 && now - downAt[s] < POP_NS) busy = true;
+            if (upAt[s] != 0 && now - upAt[s] < POP_NS) busy = true;
+        }
+        for (int i = 0; i < RIPPLES; i++) if (ripT[i] != 0 && now - ripT[i] < RIPPLE_NS) busy = true;
+        animating = busy;
+    }
+
+    private float pc(int s) {
+        return Math.max(0f, Math.min(1f, press[s]));
+    }
+
+    private float pop(int s, long now) {
+        float v = 1f;
+        long d = downAt[s];
+        if (d != 0 && now - d >= 0 && now - d < POP_NS) {
+            float t = (now - d) / 1e9f;
+            v += 0.30f * (float) (Math.exp(-t * 11.0) * Math.sin(t * 30.0));
+        }
+        long r = upAt[s];
+        if (r != 0 && now - r >= 0 && now - r < POP_NS) {
+            float t = (now - r) / 1e9f;
+            v -= 0.18f * (float) (Math.exp(-t * 12.0) * Math.sin(t * 28.0));
+        }
+        return v;
+    }
+
+    private void addRipple(float x, float y, int color) {
+        int at = ripNext++ % RIPPLES;
+        ripX[at] = x;
+        ripY[at] = y;
+        ripColor[at] = color;
+        ripT[at] = System.nanoTime();
+    }
+
+    // accent colour with the panel's opacity and a multiplier applied
+    private int withA(int color, float mul) {
+        float a = Color.alpha(color) * (opacity / 100f) * mul;
+        int v = Math.round(a);
+        if (v < 0) v = 0;
+        if (v > 255) v = 255;
+        return (color & 0x00FFFFFF) | (v << 24);
+    }
+
     // ---------------------------------------------------------------- drawing
 
-    private void load() {
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inScaled = false;
-        int[][] ids = {
-            {STICK, 0, 0}, {A, R.drawable.ctl_a, R.drawable.ctl_a_on}, {B, R.drawable.ctl_b, R.drawable.ctl_b_on},
-            {X, R.drawable.ctl_x, R.drawable.ctl_x_on}, {Y, R.drawable.ctl_y, R.drawable.ctl_y_on},
-            {START, R.drawable.ctl_start, R.drawable.ctl_start_on}, {BACK, R.drawable.ctl_back, R.drawable.ctl_back_on},
-            {LT, R.drawable.ctl_lt, R.drawable.ctl_lt_on}, {RT, R.drawable.ctl_rt, R.drawable.ctl_rt_on},
-            {GEAR, R.drawable.ctl_gear, R.drawable.ctl_gear_on}, {WHITE, R.drawable.ctl_white, R.drawable.ctl_white_on},
-            {HARD_PUNCH, R.drawable.ctl_hard_punch, R.drawable.ctl_hard_punch_on},
-            {HARD_KICK, R.drawable.ctl_hard_kick, R.drawable.ctl_hard_kick_on},
-            {HARD_GRAB, R.drawable.ctl_hard_grab, R.drawable.ctl_hard_grab_on},
-        };
-        for (int[] e : ids) {
-            if (e[1] == 0) continue;
-            art[e[0]][0] = BitmapFactory.decodeResource(getResources(), e[1], o);
-            art[e[0]][1] = BitmapFactory.decodeResource(getResources(), e[2], o);
+    private void sheen(Canvas c, float x, float y, float rs, float p) {
+        arcPaint.setColor(withA(0xFFFFFFFF, 0.07f + 0.05f * p));
+        arcPaint.setStrokeWidth(rs * 0.09f);
+        c.drawArc(x - rs * 0.84f, y - rs * 0.84f, x + rs * 0.84f, y + rs * 0.84f, 204f, 82f, false, arcPaint);
+    }
+
+    private void arcs(Canvas c, float x, float y, float rs, float spinRad, float p, int accent) {
+        arcPaint.setColor(withA(accent, 0.44f + 0.40f * p));
+        arcPaint.setStrokeWidth(rs * 0.036f);
+        float base = (float) Math.toDegrees(spinRad);
+        for (int k = 0; k < 3; k++)
+            c.drawArc(x - rs * 0.895f, y - rs * 0.895f, x + rs * 0.895f, y + rs * 0.895f, base + k * 120f, 44f,
+                    false, arcPaint);
+    }
+
+    private void ticks(Canvas c, float x, float y, float r, float spinRad, float p, int accent) {
+        tickPaint.setColor(withA(accent, 0.30f + 0.30f * p));
+        for (int k = 0; k < 24; k++) {
+            double a = spinRad * 0.5 + k * Math.PI / 12.0;
+            boolean longMark = k % 6 == 0;
+            float r0 = r * (longMark ? 0.835f : 0.850f), r1 = r * 0.872f;
+            float sn = (float) Math.sin(a), cs = (float) Math.cos(a);
+            tickPaint.setStrokeWidth(r * (longMark ? 0.026f : 0.016f));
+            c.drawLine(x + sn * r0, y - cs * r0, x + sn * r1, y - cs * r1, tickPaint);
         }
-        int[][] arrows = {{R.drawable.ctl_arrow_up, R.drawable.ctl_arrow_up_on},
-            {R.drawable.ctl_arrow_down, R.drawable.ctl_arrow_down_on},
-            {R.drawable.ctl_arrow_left, R.drawable.ctl_arrow_left_on},
-            {R.drawable.ctl_arrow_right, R.drawable.ctl_arrow_right_on}};
-        for (int a = 0; a < 4; a++) {
-            arrowArt[a][0] = BitmapFactory.decodeResource(getResources(), arrows[a][0], o);
-            arrowArt[a][1] = BitmapFactory.decodeResource(getResources(), arrows[a][1], o);
+    }
+
+    private void glowAt(Canvas c, float x, float y, float r, int color, float mul) {
+        if (mul <= 0.01f || !(r > 1f)) return;
+        glowPaint.setShader(new RadialGradient(x, y, r, withA(color, 0.42f * mul), withA(color, 0f), Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, r, glowPaint);
+        glowPaint.setShader(null);
+    }
+
+    private void drawText(Canvas c, String s, float x, float yCenter, float ts, int lite) {
+        textPaint.setTextSize(ts);
+        textPaint.setColor(withA(lite, 1.0f));
+        textPaint.setShadowLayer(dp(2.2f), 0f, dp(0.8f), withA(0xFF000000, 0.9f));
+        c.drawText(s, x, yCenter + ts * 0.36f, textPaint);
+        textPaint.clearShadowLayer();
+    }
+
+    // the action word under the icon: one centred line, or two for "SOCO / FORTE"; shrunk until its corners
+    // stay inside the rim ring
+    private void label(Canvas c, int u, float x, float y, float rs) {
+        String[] lines = LABEL_LINES[u];
+        if (lines == null) {
+            String s = LABEL[u];
+            float ts = rs * 0.34f;
+            textPaint.setTextSize(ts);
+            float w = textPaint.measureText(s);
+            float max = rs * 1.34f;
+            if (w > max) ts *= max / w;
+            drawText(c, s, x, y + rs * 0.54f, ts, LITE[u]);
+        } else {
+            float ts = rs * 0.34f;
+            textPaint.setTextSize(ts);
+            float w = Math.max(textPaint.measureText(lines[0]), textPaint.measureText(lines[1]));
+            float max = rs * 1.36f;
+            if (w > max) ts *= max / w;
+            drawText(c, lines[0], x, y + rs * 0.40f, ts, LITE[u]);
+            drawText(c, lines[1], x, y + rs * 0.70f, ts, LITE[u]);
         }
-        stickArt = BitmapFactory.decodeResource(getResources(), R.drawable.ctl_stick, o);
-        knobArt[0] = BitmapFactory.decodeResource(getResources(), R.drawable.ctl_knob, o);
-        knobArt[1] = BitmapFactory.decodeResource(getResources(), R.drawable.ctl_knob_on, o);
     }
 
-    // a control's image, held or not
-    private void control(Canvas c, Bitmap[] b, boolean on, float x, float y, float r) {
-        image(c, b[on ? 1 : 0], x, y, on ? r * HELD : r);
+    private void badge(Canvas c, float x, float y, float r, int accent) {
+        glass.setColor(withA(0xF20A141E, 0.95f));
+        c.drawCircle(x, y, r, glass);
+        ringPaint.setColor(withA(accent, 0.9f));
+        ringPaint.setStrokeWidth(r * 0.14f);
+        c.drawCircle(x, y, r * 0.94f, ringPaint);
+        Bitmap b = icon[LT];  // the lightning bolt: "hard"
+        if (b != null) {
+            iconPaint.setAlpha(Color.alpha(withA(accent, 1.0f)));
+            dst.set(x - r * 0.72f, y - r * 0.72f, x + r * 0.72f, y + r * 0.72f);
+            c.drawBitmap(b, null, dst, iconPaint);
+        }
     }
 
-    private void image(Canvas c, Bitmap b, float x, float y, float r) {
-        if (b == null) return;
-        float h = r * ART;
-        dst.set(x - h, y - h, x + h, y + h);
-        c.drawBitmap(b, null, dst, paint);
+    // a round action control: instrument face, icon, PT-BR action word, animations
+    private void round(Canvas c, int u, float x, float y, float r, long now) {
+        int accent = ACCENT[u];
+        int slot = u;
+        float p = clampP(press[slot]);
+        float rs = r * (1f - 0.085f * p);
+        String word = LABEL[u];
+        boolean hard = u >= HARD_PUNCH && u <= HARD_GRAB;
+
+        glowAt(c, x, y, rs * 2.1f, accent, p * 0.9f);
+
+        glass.setColor(withA(0xF40A141E, 0.88f + 0.08f * p));
+        c.drawCircle(x, y, rs, glass);
+        sheen(c, x, y, rs, p);
+
+        ringPaint.setColor(withA(0xFF000000, 0.62f));
+        ringPaint.setStrokeWidth(rs * 0.105f);
+        c.drawCircle(x, y, rs * 0.992f, ringPaint);
+        ringPaint.setColor(withA(accent, 0.82f + 0.18f * p));
+        ringPaint.setStrokeWidth(rs * (0.052f + 0.022f * p));
+        c.drawCircle(x, y, rs * 0.960f, ringPaint);
+        ringPaint.setColor(withA(accent, 0.16f + 0.32f * p));
+        ringPaint.setStrokeWidth(rs * 0.022f);
+        c.drawCircle(x, y, rs * 0.800f, ringPaint);
+
+        arcs(c, x, y, rs, spin[slot] + u * 0.73f, p, accent);
+
+        Bitmap ic = icon[u];
+        if (ic != null) {
+            boolean twoLine = LABEL_LINES[u] != null;
+            float pp = pop(slot, now);
+            float half = rs * (word == null ? 0.52f : twoLine ? 0.44f : 0.50f) * pp;
+            float cyy = y - rs * (word == null ? 0f : twoLine ? 0.20f : 0.16f);
+            iconPaint.setAlpha(Color.alpha(withA(0xFFFFFFFF, 0.97f)));
+            dst.set(x - half, cyy - half, x + half, cyy + half);
+            c.drawBitmap(ic, null, dst, iconPaint);
+        }
+        if (hard) badge(c, x + rs * 0.60f, y - rs * 0.56f, rs * 0.32f, accent);
+        if (word != null) label(c, u, x, y, rs);
     }
 
-    private void stick(Canvas c, float x, float y, float r, float px, float py) {
-        image(c, stickArt, x, y, r);
-        image(c, knobArt[px != 0 || py != 0 ? 1 : 0], x + px * r * 0.55f, y - py * r * 0.55f, r * 0.40f);
+    // the D-pad arrow: a glass disc with a chevron that pops when held
+    private void arrowGauge(Canvas c, int a, float x, float y, float r, long now) {
+        int slot = UNITS + a;
+        float p = clampP(press[slot]);
+        float rs = r * (1f - 0.09f * p);
+        int accent = STEEL;
+        if (p > 0.02f) glowAt(c, x, y, rs * 2.2f, accent, p * 0.8f);
+        glass.setColor(withA(0xF40A141E, 0.84f + 0.10f * p));
+        c.drawCircle(x, y, rs, glass);
+        ringPaint.setColor(withA(0xFF000000, 0.62f));
+        ringPaint.setStrokeWidth(rs * 0.12f);
+        c.drawCircle(x, y, rs * 0.99f, ringPaint);
+        ringPaint.setColor(withA(accent, 0.62f + 0.32f * p));
+        ringPaint.setStrokeWidth(rs * (0.075f + 0.03f * p));
+        c.drawCircle(x, y, rs * 0.94f, ringPaint);
+
+        c.save();
+        c.translate(x, y);
+        c.rotate(a == 0 ? 0f : a == 1 ? 180f : a == 2 ? 270f : 90f);
+        float k = rs * 0.95f * pop(slot, now);
+        c.scale(k, k);
+        chevronDark.setStrokeWidth(0.24f);
+        chevronDark.setAlpha(Color.alpha(withA(0xFF06111A, 1f)));
+        c.drawPath(chevron, chevronDark);
+        chevronWhite.setStrokeWidth(0.12f);
+        chevronWhite.setAlpha(Color.alpha(withA(0xFFFFFFFF, 0.96f)));
+        c.drawPath(chevron, chevronWhite);
+        c.restore();
+    }
+
+    // the steering stick: ice instrument well, ticks, arcs, a glass knob that lights while held
+    private void stick(Canvas c, float x, float y, float r, float px, float py, boolean held, int slot, long now) {
+        int accent = ACCENT[STICK];
+        float p = clampP(press[slot]);
+        float rs = r * (1f - 0.05f * p);
+        if (p > 0.02f) glowAt(c, x, y, rs * 2.0f, accent, p * 0.8f);
+        glass.setColor(withA(0xF40A141E, 0.86f + 0.08f * p));
+        c.drawCircle(x, y, rs, glass);
+        sheen(c, x, y, rs, p);
+        ringPaint.setColor(withA(0xFF000000, 0.62f));
+        ringPaint.setStrokeWidth(rs * 0.06f);
+        c.drawCircle(x, y, rs * 0.995f, ringPaint);
+        ringPaint.setColor(withA(accent, 0.84f + 0.16f * p));
+        ringPaint.setStrokeWidth(rs * (0.035f + 0.012f * p));
+        c.drawCircle(x, y, rs * 0.968f, ringPaint);
+        ticks(c, x, y, rs, spin[slot] + 0.4f, p, accent);
+        arcs(c, x, y, rs, spin[slot] * 0.9f + 1.1f, p, accent);
+        ringPaint.setColor(withA(accent, 0.16f + 0.20f * p));
+        ringPaint.setStrokeWidth(rs * 0.016f);
+        c.drawCircle(x, y, rs * 0.62f, ringPaint);
+
+        // direction beam and tilt arc while pushed
+        if (held && (px != 0f || py != 0f)) {
+            double ang = Math.toDegrees(Math.atan2(-py, px));
+            arcPaint.setColor(withA(accent, 0.30f + 0.25f * p));
+            arcPaint.setStrokeWidth(rs * 0.15f);
+            c.drawArc(x - rs * 0.80f, y - rs * 0.80f, x + rs * 0.80f, y + rs * 0.80f, (float) ang - 0.10f * 57.3f,
+                    0.20f * 57.3f, false, arcPaint);
+            arcPaint.setColor(withA(accent, 0.85f));
+            arcPaint.setStrokeWidth(rs * 0.055f);
+            c.drawArc(x - rs * 0.955f, y - rs * 0.955f, x + rs * 0.955f, y + rs * 0.955f, (float) ang - 0.38f * 57.3f,
+                    0.76f * 57.3f, false, arcPaint);
+        }
+
+        // the knob
+        float kx = x + px * rs * 0.55f, ky = y - py * rs * 0.55f;
+        float kr = rs * 0.42f;
+        if (held) glowAt(c, kx, ky, kr * 2.4f, accent, 0.8f);
+        glass.setColor(withA(held ? 0xFF16394D : 0xFF0D1C27, 0.92f));
+        c.drawCircle(kx, ky, kr, glass);
+        ringPaint.setColor(withA(accent, held ? 0.98f : 0.72f));
+        ringPaint.setStrokeWidth(kr * (held ? 0.10f : 0.07f));
+        c.drawCircle(kx, ky, kr * 0.93f, ringPaint);
+        sparkPaint.setColor(withA(0xFFFFFFFF, 0.90f));
+        c.drawCircle(kx, ky, kr * 0.14f, sparkPaint);
+        ringPaint.setColor(withA(accent, 0.55f));
+        ringPaint.setStrokeWidth(kr * 0.07f);
+        c.drawCircle(kx, ky, kr * 0.34f, ringPaint);
+    }
+
+    // the floating right stick: a glass well under the thumb wherever it went down
+    private void floatingCamera(Canvas c, float x, float y, float r, float px, float py, long now) {
+        if (!(r > 1f)) r = 1f;
+        int accent = ACCENT[RSTICK];
+        glass.setColor(withA(0xF40A141E, 0.72f));
+        c.drawCircle(x, y, r, glass);
+        ringPaint.setColor(withA(accent, 0.80f));
+        ringPaint.setStrokeWidth(r * 0.045f);
+        c.drawCircle(x, y, r * 0.96f, ringPaint);
+        arcs(c, x, y, r, spin[RSTICK] + 0.4f, 1f, accent);
+        float kr = r * 0.36f;
+        float kx = x + px * r * 0.64f, ky = y - py * r * 0.64f;  // ry is up-positive, the screen's y down
+        glowAt(c, kx, ky, kr * 2.2f, accent, 0.7f);
+        glass.setColor(withA(0xFF143647, 0.94f));
+        c.drawCircle(kx, ky, kr, glass);
+        ringPaint.setColor(withA(accent, 0.95f));
+        ringPaint.setStrokeWidth(kr * 0.09f);
+        c.drawCircle(kx, ky, kr * 0.93f, ringPaint);
+        sparkPaint.setColor(withA(0xFFFFFFFF, 0.9f));
+        c.drawCircle(kx, ky, kr * 0.16f, sparkPaint);
+    }
+
+    private static float clampP(float p) {
+        return Math.max(0f, Math.min(1f, p));
+    }
+
+    private void drawRipples(Canvas c, long now) {
+        for (int i = 0; i < RIPPLES; i++) {
+            long t0 = ripT[i];
+            if (t0 == 0) continue;
+            float u = (now - t0) / (float) RIPPLE_NS;
+            if (u < 0f || u >= 1f) continue;
+            float e = 1f - (1f - u) * (1f - u) * (1f - u);
+            int color = ripColor[i];
+            float rr = dp(4f) + dp(52f) * e;
+            float fade = (1f - u) * (1f - u);
+            float x = ripX[i], y = ripY[i];
+            glowPaint.setShader(new RadialGradient(x, y, rr * 1.7f, withA(color, Math.min(1f, 0.40f * fade * 1.4f)),
+                    withA(color, 0f), Shader.TileMode.CLAMP));
+            c.drawCircle(x, y, rr * 1.7f, glowPaint);
+            glowPaint.setShader(null);
+            ringPaint.setStyle(Paint.Style.STROKE);
+            ringPaint.setColor(withA(color, Math.min(1f, 1.10f * fade)));
+            ringPaint.setStrokeWidth(dp(2.6f) * (1f - 0.5f * u));
+            c.drawCircle(x, y, rr, ringPaint);
+            if (u < 0.62f) {
+                float v = u / 0.62f, sr = dp(5f) + dp(38f) * (1f - (1f - v) * (1f - v) * (1f - v));
+                sparkPaint.setColor(withA(color, Math.min(1f, 1.1f * fade)));
+                for (int k = 0; k < 6; k++) {
+                    double ang = k * Math.PI / 3.0 + 0.3;
+                    c.drawCircle(x + (float) Math.cos(ang) * sr, y + (float) Math.sin(ang) * sr,
+                            dp(2.0f) * (1f - 0.45f * v), sparkPaint);
+                }
+            }
+        }
     }
 
     @Override
     protected void onDraw(Canvas c) {
-        paint.setAlpha(Math.round(255 * opacity / 100f));
-        image(c, art[GEAR][0], cx(GEAR), cy(GEAR), radius(GEAR));
-        // a controller takes the pad's place: its controls are not drawn while one is plugged in, the gear staying
-        if (pad) return;
+        long now = System.nanoTime();
+        if (!editing) step(now);
 
-        stick(c, cx(STICK), cy(STICK), radius(STICK), lx, ly);
+        // the gear stays even with a controller in (it opens the settings panel)
+        round(c, GEAR, cx(GEAR), cy(GEAR), radius(GEAR), now);
+        if (pad) {
+            if (editing) drawEditor(c);
+            return;
+        }
+
+        stick(c, cx(STICK), cy(STICK), radius(STICK), lx, ly, slotDown(STICK), STICK, now);
         if (cameraMode == FIXED) {
-            stick(c, cx(RSTICK), cy(RSTICK), radius(RSTICK), rx, ry);
+            stick(c, cx(RSTICK), cy(RSTICK), radius(RSTICK), rx, ry, slotDown(RSTICK), RSTICK, now);
         } else if (camHeld && cameraMode == FLOATING) {
-            float r = camReach();
-            image(c, knobArt[0], camX, camY, r);
-            image(c, knobArt[1], camX + rx * r, camY - ry * r, r * 0.36f);
+            floatingCamera(c, camX, camY, camReach(), rx, ry, now);
         }
-        for (int i = 0; i < 4; i++) {
-            boolean on = (analog & (1 << FACE_ANALOG[i])) != 0;
-            control(c, art[A + i], on, cx(A + i), cy(A + i), radius(A + i));
-        }
-        for (int a = 0; a < 4; a++)
-            control(c, arrowArt[a], (buttons & ARROW_BIT[a]) != 0, arrowX(a), arrowY(a), radius(DPAD));
-        for (int i = 0; i < ROUND.length; i++) {
-            int u = ROUND[i];
-            boolean on = ROUND_BIT[i] != 0 ? (buttons & ROUND_BIT[i]) != 0 : (analog & (1 << ROUND_ANALOG[i])) != 0;
-            control(c, art[u], on, cx(u), cy(u), radius(u));
-        }
-        for (int i = 0; i < MACRO.length; i++) {
-            int u = MACRO[i];
-            control(c, art[u], (macros & (1 << i)) != 0, cx(u), cy(u), radius(u));
-        }
+        for (int u = A; u <= Y; u++) round(c, u, cx(u), cy(u), radius(u), now);
+        for (int a = 0; a < 4; a++) arrowGauge(c, a, arrowX(a), arrowY(a), radius(DPAD), now);
+        for (int u : ROUND) round(c, u, cx(u), cy(u), radius(u), now);
+        for (int u : MACRO) round(c, u, cx(u), cy(u), radius(u), now);
+
         if (editing) drawEditor(c);
+        drawRipples(c, now);
+        if (!editing && animating) postInvalidateOnAnimation();
     }
 
-    // the editor: every control ringed in the panel's blue, the one the size bar sizes solid and thicker
+    // the editor: every control ringed in the panel's amber, the one the size bar sizes solid and thicker
     private void drawEditor(Canvas c) {
-        float density = getResources().getDisplayMetrics().density;
         for (int u = 0; u < UNITS; u++) {
             if (u == RSTICK && cameraMode != FIXED) continue;
             if (u == L3 || u == R3 || u == BLACK) continue;
             boolean on = u == selected;
-            ring.setColor(on ? Theme.GRAB_ON : (Theme.GRAB & 0x00FFFFFF) | 0xC0000000);
-            ring.setStrokeWidth((on ? 3f : 1.5f) * density);
-            c.drawCircle(cx(u), cy(u), u == DPAD ? radius(DPAD) * 2.6f : radius(u), ring);
+            editPaint.setColor(on ? Theme.GRAB_ON : (Theme.GRAB & 0x00FFFFFF) | 0xC0000000);
+            editPaint.setStrokeWidth((on ? 3f : 1.5f) * density);
+            c.drawCircle(cx(u), cy(u), u == DPAD ? radius(DPAD) * 2.6f : radius(u) * 1.08f, editPaint);
         }
     }
 
@@ -319,33 +716,34 @@ class TouchControls extends View {
 
     // the control under a finger, for the editor: -1 when none is
     private int hitUnit(float x, float y) {
-        if (in(x, y, cx(GEAR), cy(GEAR), radius(GEAR) * 1.1f)) return GEAR;
+        if (in(x, y, cx(GEAR), cy(GEAR), radius(GEAR) * 1.25f)) return GEAR;
         for (int u : ROUND)
-            if (in(x, y, cx(u), cy(u), radius(u) * 1.15f)) return u;
+            if (in(x, y, cx(u), cy(u), radius(u) * 1.2f)) return u;
         for (int u : MACRO)
-            if (in(x, y, cx(u), cy(u), radius(u) * 1.15f)) return u;
+            if (in(x, y, cx(u), cy(u), radius(u) * 1.2f)) return u;
         for (int u = A; u <= Y; u++)
-            if (in(x, y, cx(u), cy(u), radius(u))) return u;
+            if (in(x, y, cx(u), cy(u), radius(u) * 1.08f)) return u;
         if (in(x, y, cx(DPAD), cy(DPAD), radius(DPAD) * 2.6f)) return DPAD;
-        if (in(x, y, cx(STICK), cy(STICK), radius(STICK))) return STICK;
-        if (cameraMode == FIXED && in(x, y, cx(RSTICK), cy(RSTICK), radius(RSTICK))) return RSTICK;
+        if (in(x, y, cx(STICK), cy(STICK), radius(STICK) * 1.08f)) return STICK;
+        if (cameraMode == FIXED && in(x, y, cx(RSTICK), cy(RSTICK), radius(RSTICK) * 1.08f)) return RSTICK;
         return -1;
     }
 
     private int hitRole(float x, float y) {
-        if (in(x, y, cx(GEAR), cy(GEAR), radius(GEAR) * 1.1f)) return ROLE_GEAR;
+        if (in(x, y, cx(GEAR), cy(GEAR), radius(GEAR) * 1.25f)) return ROLE_GEAR;
         if (pad) return NONE;
+        // roomier targets for thumbs: a fifth past the drawn rim, without reaching a neighbour
         for (int i = 0; i < 4; i++)
-            if (in(x, y, cx(A + i), cy(A + i), radius(A + i) * 1.15f)) return ROLE_FACE + i;
+            if (in(x, y, cx(A + i), cy(A + i), radius(A + i) * 1.2f)) return ROLE_FACE + i;
         for (int i = 0; i < ROUND.length; i++)
-            if (in(x, y, cx(ROUND[i]), cy(ROUND[i]), radius(ROUND[i]) * 1.15f)) return ROLE_ROUND + i;
+            if (in(x, y, cx(ROUND[i]), cy(ROUND[i]), radius(ROUND[i]) * 1.2f)) return ROLE_ROUND + i;
         for (int i = 0; i < MACRO.length; i++)
-            if (in(x, y, cx(MACRO[i]), cy(MACRO[i]), radius(MACRO[i]) * 1.15f)) return ROLE_MACRO + i;
+            if (in(x, y, cx(MACRO[i]), cy(MACRO[i]), radius(MACRO[i]) * 1.2f)) return ROLE_MACRO + i;
         for (int a = 0; a < 4; a++)
-            if (in(x, y, arrowX(a), arrowY(a), radius(DPAD) * 1.1f)) return ROLE_ARROW + a;
+            if (in(x, y, arrowX(a), arrowY(a), radius(DPAD) * 1.14f)) return ROLE_ARROW + a;
         float w = getWidth();
-        if (x < w * 0.45f && in(x, y, cx(STICK), cy(STICK), radius(STICK) * 1.7f)) return ROLE_STICK;
-        if (cameraMode == FIXED) return in(x, y, cx(RSTICK), cy(RSTICK), radius(RSTICK) * 1.7f) ? ROLE_CAMERA : NONE;
+        if (x < w * 0.45f && in(x, y, cx(STICK), cy(STICK), radius(STICK) * 1.75f)) return ROLE_STICK;
+        if (cameraMode == FIXED) return in(x, y, cx(RSTICK), cy(RSTICK), radius(RSTICK) * 1.75f) ? ROLE_CAMERA : NONE;
         return x > w * 0.45f ? ROLE_CAMERA : NONE;
     }
 
@@ -354,6 +752,7 @@ class TouchControls extends View {
     public boolean onTouchEvent(MotionEvent e) {
         if (editing) return editTouch(e);
         int action = e.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) requestUnbufferedDispatch(e);  // no frame-long batching on a press
         switch (action) {
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN: {
@@ -377,19 +776,21 @@ class TouchControls extends View {
                 return true;
         }
         send();
-        invalidate();
+        wake();
         return true;
     }
 
     private void down(int id, float x, float y) {
         int role = hitRole(x, y);
         if (role == NONE || fingers >= MAX) return;
+        tap();
         if (role == ROLE_GEAR) {
             // what the fingers held lets go: the panel opens over the game, which reads no touch until it closes
             releaseAll();
             activity.showSettings();
             return;
         }
+        addRipple(x, y, slotColor(slotOfDown(role)));
         int f = fingers++;
         ids[f] = id;
         roles[f] = role;
@@ -509,6 +910,15 @@ class TouchControls extends View {
         ry = -sy;
     }
 
+    // a light tap for the finger, never a permission or a global override: the system setting decides
+    private void tap() {
+        try {
+            performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        } catch (Throwable ignored) {
+            // some ROMs throw from the haptic service; the press must still go through
+        }
+    }
+
     private void send() {
         nativeTouchPad(buttons, analog, lx, ly, rx, ry);
     }
@@ -529,6 +939,7 @@ class TouchControls extends View {
                 grabY = y - cy(u);
                 if (selected != u) {
                     selected = u;
+                    tap();
                     if (editor != null) editor.select(u, Math.round(scale[u] * 100));
                 }
                 invalidate();

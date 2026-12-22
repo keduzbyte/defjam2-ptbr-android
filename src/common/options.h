@@ -13,7 +13,7 @@ struct Options {
     uint32_t msaa = 0;        // samples a pixel of the scene, 0 off
     bool smaa = false;        // over the finished frame
     bool hdr_output = false;  // HDR10 on a display that offers it
-    bool fps_counter = true;     // the frame rate in the top left corner (Android)
+    bool fps_counter = false;    // the frame rate in the top left corner (Android)
     bool frame_skip = false;     // frames left undrawn while the drawing is behind, the game at its speed (Android)
     bool disable_venue_filter = true;  // disables murky dark green venue filter and corner darkening (sub_000D8C40)
     uint32_t aspect = 1;         // the frame's shape on the screen: 0 the TV's, else widescreen: the 3D view as wide as

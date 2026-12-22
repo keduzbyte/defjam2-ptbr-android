@@ -46,14 +46,14 @@ constexpr Point kDefaultUnits[kUnitCount] = {
     {0.917f, 0.700f},  // B, right
     {0.793f, 0.700f},  // X, left
     {0.855f, 0.565f},  // Y, up
-    {0.130f, 0.393f},  // the arrows' middle
-    {0.580f, 0.090f},  // START
-    {0.420f, 0.090f},  // BACK
-    {0.090f, 0.090f},  // LT
-    {0.910f, 0.090f},  // RT
+    {0.130f, 0.382f},  // the arrows' middle: clear of the stick's roomy touch target below
+    {0.580f, 0.110f},  // START
+    {0.420f, 0.110f},  // BACK
+    {0.090f, 0.110f},  // LT
+    {0.910f, 0.110f},  // RT
     {0.235f, 0.920f},  // L3
     {0.700f, 0.920f},  // R3
-    {0.500f, 0.090f},  // the gear
+    {0.500f, 0.110f},  // the gear
     {0.812f, 0.430f},  // White: the pad's small pair, over the diamond's top corners
     {0.898f, 0.430f},  // Black
     {0.640f, 0.700f},  // the fixed right stick, between the stick clicks and the diamond
@@ -61,13 +61,16 @@ constexpr Point kDefaultUnits[kUnitCount] = {
     {0.820f, 0.270f},  // hard kick
     {0.900f, 0.270f},  // hard grab
 };
-// the places a fresh install had before the diamond was spread: a saved layout with a unit still on its old place
-// never moved it, and takes the new one
+// the places a fresh install had before the diamond was spread and the top row and D-pad were moved clear of the
+// screen edge and the stick's touch target: a saved layout with a unit still on its old place never moved it, and
+// takes the new one
 constexpr struct {
     int unit;
     Point at;
 } kFormerUnits[] = {{kUnitA, {0.855f, 0.820f}},     {kUnitB, {0.909f, 0.700f}},     {kUnitX, {0.801f, 0.700f}},
-                    {kUnitY, {0.855f, 0.580f}},     {kUnitWhite, {0.812f, 0.450f}}, {kUnitBlack, {0.898f, 0.450f}}};
+                    {kUnitY, {0.855f, 0.580f}},     {kUnitWhite, {0.812f, 0.450f}}, {kUnitBlack, {0.898f, 0.450f}},
+                    {kUnitDpad, {0.130f, 0.393f}},  {kUnitStart, {0.580f, 0.090f}}, {kUnitBack, {0.420f, 0.090f}},
+                    {kUnitLT, {0.090f, 0.090f}},    {kUnitRT, {0.910f, 0.090f}},    {kUnitGear, {0.500f, 0.090f}}};
 std::array<Point, kUnitCount> g_units = [] {
     std::array<Point, kUnitCount> a{};
     std::copy(std::begin(kDefaultUnits), std::end(kDefaultUnits), a.begin());

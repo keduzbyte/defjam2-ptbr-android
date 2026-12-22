@@ -55,6 +55,9 @@ public class DefJamActivity extends SDLActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // a game, not a phone app: keep the display on while the window is in front (the flag goes with the window,
+        // so it stays across pause/resume and does not hold the screen on once the activity is in the background)
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         current = this;
         fillDisplay();
         // the controls over the game's surface, taking every touch on it
@@ -223,6 +226,8 @@ public class DefJamActivity extends SDLActivity {
         if (hasFocus) {
             hideSystemBars();
             recoverIfStuck();
+        } else if (controls != null) {
+            controls.releaseAll();  // a finger held on a control lets go if the system takes the focus
         }
     }
 

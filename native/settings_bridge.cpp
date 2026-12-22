@@ -129,7 +129,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_datfooldive_defjam_DefJamActivity_nat
     o.screen_filter = 0;
     o.brightness = 120;
     o.aspect = 1;
-    o.fps_counter = true;
+    o.fps_counter = false;
     o.hdr_output = false;
     o.controls_opacity = 100;
     o.camera_sensitivity = game::Options{}.camera_sensitivity;

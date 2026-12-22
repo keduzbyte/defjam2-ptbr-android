@@ -1,8 +1,10 @@
 package com.datfooldive.defjam;
 
 import android.app.Dialog;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,8 +17,9 @@ import android.widget.TextView;
 import java.util.Locale;
 
 // The settings panel, drawn by Android rather than by the game: the activity's own dialog over the running picture,
-// in Dear ImGui's default dark look (square corners, one pixel borders, its blue frames and grabs). The values live in native/settings_bridge.cpp, which this reads once when it
-// opens and writes back one at a time; a slider only writes the file when it is let go, not on every step of a drag.
+// in the port's own dark look ("Block Night", see Theme) and in PT-BR. The values live in
+// native/settings_bridge.cpp, which this reads once when it opens and writes back one at a time; a slider only
+// writes the file when it is let go, not on every step of a drag.
 class SettingsDialog extends Dialog {
 
     // the numbers native/settings_bridge.cpp reads and writes, in its order
@@ -29,13 +32,14 @@ class SettingsDialog extends Dialog {
             DIM = Theme.DIM, FRAME = Theme.FRAME, BUTTON = Theme.BUTTON, BUTTON_ON = Theme.BUTTON_ON,
             GRAB = Theme.GRAB, GRAB_ON = Theme.GRAB_ON;
 
-    private static final String[] kAntiAlias = {"OFF", "SMAA", "MSAA 2X", "MSAA 4X"};
-    private static final String[] kAniso = {"GAME DEFAULT", "2X", "4X", "8X", "16X"};
+    // the visible texts are PT-BR; the order and the stored indices are native/settings_bridge.cpp's
+    private static final String[] kAntiAlias = {"DESLIGADO", "SMAA", "MSAA 2X", "MSAA 4X"};
+    private static final String[] kAniso = {"PADRÃO DO JOGO", "2X", "4X", "8X", "16X"};
     private static final int[] kAnisoValues = {0, 2, 4, 8, 16};
-    private static final String[] kAspect = {"ORIGINAL", "WIDESCREEN"};
-    private static final String[] kCameraMode = {"FLOATING", "FIXED", "SWIPE"};
+    private static final String[] kAspect = {"ORIGINAL", "TELA CHEIA"};
+    private static final String[] kCameraMode = {"FLUTUANTE", "FIXO", "DESLIZAR"};
     private static final String[] kFrameRate = {"AUTO", "30 FPS"};
-    private static final String[] kScreenFilter = {"OFF", "SHARPEN", "VIVID", "SCANLINES", "CRT", "HDR"};
+    private static final String[] kScreenFilter = {"DESLIGADO", "NÍTIDO", "VÍVIDO", "SCANLINES", "CRT", "HDR"};
 
     private final DefJamActivity activity;  // the dialog's own context is a wrapper around it, not it
     private final int[] v = new int[COUNT];
@@ -47,7 +51,7 @@ class SettingsDialog extends Dialog {
     private ScrollView scroll;
 
     private TextView antiAliasText, anisoText, aspectText, cameraModeText, frameRateText, screenFilterText;
-    private TextView vsync, frameSkip, fps, hdr, disableVenueFilter;
+    private Theme.Toggle vsync, frameSkip, fps, hdr, disableVenueFilter;
 
     SettingsDialog(DefJamActivity activity) {
         super(activity);
@@ -67,29 +71,42 @@ class SettingsDialog extends Dialog {
         };
         frame.setOrientation(LinearLayout.VERTICAL);
         frame.setBackground(box(BG, true));
-        frame.setPadding(1, 1, 1, 1);
+        frame.setPadding(dp(1), dp(1), dp(1), dp(1));
 
-        // the title bar, as an ImGui window's
-        TextView title = text("Settings", 14, TEXT);
-        title.setBackgroundColor(TITLE);
-        title.setPadding(dp(8), dp(4), dp(8), dp(4));
-        frame.addView(title);
+        // the header band: obsidian glass, a gold gauge mark beside the title
+        LinearLayout header = new LinearLayout(activity);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setBackground(Theme.boxTop(TITLE, 7f));
+        header.setPadding(dp(12), dp(10), dp(12), dp(10));
+        View mark = new View(activity);
+        mark.setBackground(Theme.box(Theme.GOLD, false, 2f));
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(dp(4), dp(20));
+        mlp.rightMargin = dp(10);
+        header.addView(mark, mlp);
+        TextView title = text("Ajustes — Def Jam 2 PT-BR", 16, TEXT);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setLetterSpacing(0.01f);
+        header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        frame.addView(header);
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(10), dp(6), dp(10), dp(8));
+        root.setPadding(dp(12), dp(8), dp(12), dp(10));
         frame.addView(root);
 
         LinearLayout bar = new LinearLayout(activity);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setPadding(0, dp(2), 0, dp(4));
-        String[] names = {"GRAPHICS", "PERFORMANCE", "DISPLAY", "CONTROLS", "CHEATS"};
+        bar.setPadding(0, dp(8), 0, dp(6));
+        String[] names = {"GRÁFICOS", "DESEMPENHO", "TELA", "CONTROLES", "EXTRAS"};
         for (int i = 0; i < names.length; i++) {
             final int at = i;
             tabs[i] = chip(names[i], 12);
+            tabs[i].setSingleLine(true);
+            tabs[i].setAutoSizeTextTypeUniformWithConfiguration(8, 12, 1, TypedValue.COMPLEX_UNIT_SP);
             tabs[i].setOnClickListener(x -> select(at));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMargins(i == 0 ? 0 : dp(2), 0, 0, 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(34), 1f);
+            lp.setMargins(i == 0 ? 0 : dp(4), 0, 0, 0);
             bar.addView(tabs[i], lp);
         }
         root.addView(bar);
@@ -123,7 +140,7 @@ class SettingsDialog extends Dialog {
         reload();
     }
 
-    // the panel a fixed share of the screen wide, as tall as its rows ask for
+    // the panel a share of the screen wide, as tall as its rows ask for
     @Override
     protected void onStart() {
         super.onStart();
@@ -135,7 +152,7 @@ class SettingsDialog extends Dialog {
         lp.dimAmount = 0.65f;
         lp.gravity = Gravity.CENTER;
         int screenW = getContext().getResources().getDisplayMetrics().widthPixels;
-        lp.width = Math.min((int) (screenW * 0.62f), dp(660));
+        lp.width = Math.min((int) (screenW * 0.66f), dp(680));
         lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
         window.setAttributes(lp);
     }
@@ -143,33 +160,33 @@ class SettingsDialog extends Dialog {
     // ---------------------------------------------------------------- the rows
 
     private void graphics(LinearLayout box) {
-        slider(box, "RENDER RESOLUTION", RESOLUTION, 20, 200, 5);
+        slider(box, "RESOLUÇÃO", RESOLUTION, 20, 200, 5);
         antiAliasText = stepper(box, "ANTI-ALIASING", kAntiAlias, ANTI_ALIAS);
-        anisoText = stepper(box, "ANISOTROPIC FILTERING", kAniso, ANISO);
-        screenFilterText = stepper(box, "SCREEN FILTER", kScreenFilter, SCREEN_FILTER);
-        disableVenueFilter = toggle(box, "DISABLE VENUE FILTER", DISABLE_VENUE_FILTER);
+        anisoText = stepper(box, "FILTRO ANISOTRÓPICO", kAniso, ANISO);
+        screenFilterText = stepper(box, "FILTRO DE TELA", kScreenFilter, SCREEN_FILTER);
+        disableVenueFilter = toggle(box, "DESATIVAR FILTRO DE ARENA", DISABLE_VENUE_FILTER);
     }
 
     private void performance(LinearLayout box) {
-        frameRateText = stepper(box, "FRAME RATE", kFrameRate, FRAME_RATE);
-        vsync = toggle(box, "VERTICAL SYNC", VSYNC);
-        frameSkip = toggle(box, "FRAME SKIP", FRAME_SKIP);
+        frameRateText = stepper(box, "TAXA DE QUADROS", kFrameRate, FRAME_RATE);
+        vsync = toggle(box, "VSYNC (SEM RASGAR)", VSYNC);
+        frameSkip = toggle(box, "PULAR QUADROS", FRAME_SKIP);
     }
 
     private void display(LinearLayout box) {
-        slider(box, "BRIGHTNESS", BRIGHTNESS, 50, 200, 5);
-        aspectText = stepper(box, "ASPECT RATIO", kAspect, ASPECT);
-        fps = toggle(box, "FPS COUNTER", FPS);
-        hdr = toggle(box, "HDR OUTPUT", HDR);
+        slider(box, "BRILHO", BRIGHTNESS, 50, 200, 5);
+        aspectText = stepper(box, "PROPORÇÃO DA TELA", kAspect, ASPECT);
+        fps = toggle(box, "CONTADOR DE FPS", FPS);
+        hdr = toggle(box, "SAÍDA HDR", HDR);
     }
 
     private void controls(LinearLayout box) {
-        slider(box, "BUTTON OPACITY", OPACITY, 20, 100, 1);
-        cameraModeText = stepper(box, "RIGHT STICK", kCameraMode, CAMERA_MODE);
-        slider(box, "CAMERA SENSITIVITY", CAMERA, 50, 300, 5);
+        slider(box, "OPACIDADE DOS BOTÕES", OPACITY, 20, 100, 1);
+        cameraModeText = stepper(box, "STICK DIREITO", kCameraMode, CAMERA_MODE);
+        slider(box, "SENSIBILIDADE DA CÂMERA", CAMERA, 50, 300, 5);
 
-        TextView edit = chip("MOVE CONTROLS", 13);
-        edit.setPadding(0, dp(7), 0, dp(7));
+        TextView edit = chip("MOVER CONTROLES", 13);
+        edit.setPadding(0, dp(9), 0, dp(9));
         edit.setOnClickListener(x -> {
             activity.beginLayoutEdit();
             dismiss();
@@ -182,37 +199,35 @@ class SettingsDialog extends Dialog {
 
     // the game has no codes for these: they are kept up by the port (src/common/cheats.cpp), and saved with the settings
     private void cheats(LinearLayout box) {
-        String[] names = {"UNLOCK ALL", "UNLOCK ALL ITEM", "INFINITE DEV PTS", "INFINITE CASH", "PERFECT PARRY"};
+        String[] names = {"DESBLOQUEAR TUDO", "DESBLOQUEAR ITENS", "PONTOS DE DESENVOLVIMENTO INFINITOS",
+                "DINHEIRO INFINITO", "DEFESA PERFEITA"};
         boolean[] on = DefJamActivity.nativeCheats();
         for (int i = 0; i < names.length; i++) {
             final int at = i;
             LinearLayout row = new LinearLayout(getContext());
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(3), 0, dp(3));
+            row.setPadding(0, dp(6), 0, dp(6));
             row.addView(text(names[i], 13, TEXT), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            TextView sw = text("", 14, GRAB_ON);
-            sw.setGravity(Gravity.CENTER);
-            sw.setBackgroundColor(FRAME);
-            sw.setClickable(true);
-            sw.setFocusable(true);
+            Theme.Toggle sw = new Theme.Toggle(getContext());
             sw.setOnClickListener(x -> {
-                boolean next = !Boolean.TRUE.equals(sw.getTag());
+                boolean next = !sw.isOn();
                 paint(sw, next);
                 DefJamActivity.nativeCheatSet(at, next);
             });
             paint(sw, at < on.length && on[at]);
-            row.addView(sw, new LinearLayout.LayoutParams(dp(26), dp(26)));
+            row.setOnClickListener(x -> sw.performClick());
+            row.addView(sw, new LinearLayout.LayoutParams(dp(44), dp(24)));
             box.addView(row);
         }
     }
 
-    // a row whose value is dragged: the label, and an ImGui slider with the value inside it
+    // a row whose value is dragged: the label, and a rounded slider with the value inside it
     private void slider(LinearLayout box, String label, int key, int min, int max, int step) {
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(3), 0, dp(3));
+        row.setPadding(0, dp(5), 0, dp(5));
         row.addView(text(label, 13, TEXT), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         Theme.Slider bar = new Theme.Slider(getContext(), (max - min) / step);
@@ -231,7 +246,9 @@ class SettingsDialog extends Dialog {
                 activity.settingsChanged();
             }
         };
-        row.addView(bar, new LinearLayout.LayoutParams(0, dp(26), 1.1f));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, dp(32), 1.1f);
+        blp.leftMargin = dp(6);
+        row.addView(bar, blp);
         box.addView(row);
         bars[key] = bar;
     }
@@ -249,26 +266,34 @@ class SettingsDialog extends Dialog {
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(3), 0, dp(3));
+        row.setPadding(0, dp(5), 0, dp(5));
         row.addView(text(label, 13, TEXT), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        // an ImGui combo's look: the value in a frame, the arrows as buttons beside it
+        // a rounded value field, the arrows as buttons beside it
         LinearLayout control = new LinearLayout(getContext());
         control.setOrientation(LinearLayout.HORIZONTAL);
         TextView value = text(names[0], 13, TEXT);
+        Theme.medium(value);
         value.setGravity(Gravity.CENTER);
-        value.setBackgroundColor(FRAME);
+        value.setSingleLine(true);
+        value.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP);
+        value.setBackground(box(FRAME, true));
+        value.setPadding(dp(4), 0, dp(4), 0);
 
-        TextView down = chip("<", 13);
-        TextView up = chip(">", 13);
+        TextView down = chip("‹", 18);
+        down.setTextColor(GRAB_ON);
+        TextView up = chip("›", 18);
+        up.setTextColor(GRAB_ON);
         down.setOnClickListener(x -> step(key, -1, names.length, value, names));
         up.setOnClickListener(x -> step(key, 1, names.length, value, names));
-        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(dp(26), ViewGroup.LayoutParams.MATCH_PARENT);
-        gap.setMargins(dp(2), 0, 0, 0);
+        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(dp(30), ViewGroup.LayoutParams.MATCH_PARENT);
+        gap.setMargins(dp(4), 0, 0, 0);
         control.addView(value, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         control.addView(down, gap);
         control.addView(up, new LinearLayout.LayoutParams(gap));
-        row.addView(control, new LinearLayout.LayoutParams(0, dp(26), 1.1f));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, dp(32), 1.1f);
+        clp.leftMargin = dp(6);
+        row.addView(control, clp);
         box.addView(row);
         return value;
     }
@@ -293,36 +318,34 @@ class SettingsDialog extends Dialog {
         return Math.max(0, Math.min(v[key], count - 1));
     }
 
-    // A checkbox of this panel's own, as ImGui draws one: android.widget.Switch and CheckBox draw nothing at all under
-    // the game's bare theme (Theme.NoTitleBar.Fullscreen has no style for them, so they come out empty)
-    private TextView toggle(LinearLayout box, String label, int key) {
+    // A switch of this panel's own, as Android draws one: android.widget.Switch and CheckBox draw nothing at all
+    // under the game's bare theme (Theme.NoTitleBar.Fullscreen has no style for them, so they come out empty)
+    private Theme.Toggle toggle(LinearLayout box, String label, int key) {
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(3), 0, dp(3));
+        row.setPadding(0, dp(5), 0, dp(5));
         row.addView(text(label, 13, TEXT), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView sw = text("", 14, GRAB_ON);
-        sw.setGravity(Gravity.CENTER);
-        sw.setBackgroundColor(FRAME);
-        sw.setClickable(true);
-        sw.setFocusable(true);
+        Theme.Toggle sw = new Theme.Toggle(getContext());
         sw.setOnClickListener(x -> {
-            if (loading) return;
-            boolean on = !Boolean.TRUE.equals(sw.getTag());
+            if (loading || !sw.isEnabled()) return;
+            boolean on = !sw.isOn();
             paint(sw, on);
             DefJamActivity.nativeSettingsSet(key, on ? 1 : 0, true);
             activity.settingsChanged();
         });
         paint(sw, false);
-        row.addView(sw, new LinearLayout.LayoutParams(dp(26), dp(26)));
+        row.setOnClickListener(x -> {
+            if (sw.isEnabled()) sw.performClick();
+        });
+        row.addView(sw, new LinearLayout.LayoutParams(dp(44), dp(24)));
         box.addView(row);
         return sw;
     }
 
     // the switch as it reads for a state, whether that came from a tap or from the file
-    private void paint(TextView sw, boolean on) {
-        sw.setTag(on);
-        sw.setText(on ? "\u2713" : "");
+    private void paint(Theme.Toggle sw, boolean on) {
+        sw.setOn(on);
     }
 
     // ---------------------------------------------------------------- the panel
@@ -330,7 +353,7 @@ class SettingsDialog extends Dialog {
     private void select(int at) {
         for (int i = 0; i < pages.length; i++) {
             pages[i].setVisibility(i == at ? View.VISIBLE : View.GONE);
-            tabs[i].setBackground(box(i == at ? BUTTON_ON : BUTTON, false));
+            tabs[i].setBackground(box(i == at ? BUTTON_ON : BUTTON, i != at));
         }
         scroll.scrollTo(0, 0);
     }
@@ -339,22 +362,26 @@ class SettingsDialog extends Dialog {
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(6), 0, 0);
-        row.addView(text("Changes are saved as you make them", 11, DIM),
+        row.setPadding(0, dp(8), 0, 0);
+        row.addView(text("As mudanças são salvas na hora", 11, DIM),
                 new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView back = chip("BACK", 13);
+        TextView back = chip("VOLTAR", 13);
+        back.setSingleLine(true);
+        back.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP);
         back.setOnClickListener(x -> dismiss());
-        TextView defaults = chip("DEFAULTS", 13);
+        TextView defaults = chip("PADRÕES", 13);
+        defaults.setSingleLine(true);
+        defaults.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP);
         defaults.setOnClickListener(x -> {
             DefJamActivity.nativeSettingsDefaults();
             activity.settingsChanged();
             reload();
         });
-        LinearLayout.LayoutParams one = new LinearLayout.LayoutParams(dp(90), dp(28));
-        one.setMargins(dp(4), 0, 0, 0);
-        LinearLayout.LayoutParams two = new LinearLayout.LayoutParams(dp(90), dp(28));
-        two.setMargins(dp(4), 0, 0, 0);
+        LinearLayout.LayoutParams one = new LinearLayout.LayoutParams(dp(94), dp(34));
+        one.setMargins(dp(6), 0, 0, 0);
+        LinearLayout.LayoutParams two = new LinearLayout.LayoutParams(dp(94), dp(34));
+        two.setMargins(dp(6), 0, 0, 0);
         row.addView(back, one);
         row.addView(defaults, two);
         return row;
@@ -394,17 +421,17 @@ class SettingsDialog extends Dialog {
         return Theme.text(getContext(), s, sp, color);
     }
 
-    // an ImGui button
+    // a rounded button of the panel
     private TextView chip(String s, float sp) {
         return Theme.chip(getContext(), s, sp);
     }
 
-    // square, filled, a one pixel border when asked
+    // rounded, filled, a hairline border when asked
     private static GradientDrawable box(int color, boolean border) {
         return Theme.box(color, border);
     }
 
-    // ImGui's separator
+    // a separator hairline
     private View line() {
         return Theme.line(getContext());
     }

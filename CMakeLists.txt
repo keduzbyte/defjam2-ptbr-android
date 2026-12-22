@@ -5,6 +5,12 @@
 cmake_minimum_required(VERSION 3.22)
 project(defjam_android LANGUAGES C CXX)
 
+# every configure defaults to Release: the recompiled x86 code is far too slow unoptimized (Gradle also passes
+# -DCMAKE_BUILD_TYPE=Release for both the debug and the release APK)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -92,15 +98,19 @@ add_library(main SHARED ${RUNTIME_SOURCES} ${GAME_HOST_SOURCES} ${ANDROID_SOURCE
 target_include_directories(main PRIVATE ${NATIVE}/compat ${SDK}/harness/compat ${NATIVE} ${GAME} ${SDK}/runtime ${GEN}
                            ${CMAKE_CURRENT_BINARY_DIR} ${glslang_SOURCE_DIR})
 target_include_directories(main SYSTEM PRIVATE ${imgui_SOURCE_DIR} ${vma_SOURCE_DIR}/include)
-# x86 chars are signed, as the game's code and the runtime were written for
-target_compile_options(main PRIVATE -fno-strict-aliasing -fsigned-char)
+# x86 chars are signed, as the game's code and the runtime were written for. -O3 is set on the target (and again on
+# the recompiled sources, whose own COMPILE_OPTIONS come after the target's and would override it) so the host and
+# the recompiled game stay optimized whatever build type Gradle chooses; no -ffast-math, the float math stays exact.
+target_compile_options(main PRIVATE -O3 -fomit-frame-pointer -fno-strict-aliasing -fsigned-char)
+target_compile_definitions(main PRIVATE NDEBUG)
 set(HOST_SOURCES ${RUNTIME_SOURCES} ${GAME_HOST_SOURCES} ${ANDROID_SOURCES})
 set_source_files_properties(${HOST_SOURCES} PROPERTIES COMPILE_OPTIONS "-include;${NATIVE}/compat/crt.h")
 set_source_files_properties(${GEN_SOURCES} PROPERTIES
-    COMPILE_OPTIONS "-O2;-w;-fno-strict-aliasing;-fsigned-char")
+    COMPILE_OPTIONS "-O3;-fomit-frame-pointer;-w;-fno-strict-aliasing;-fsigned-char")
 # glslang's HLSL front end is behind ENABLE_HLSL, which its own target keeps to itself
 set_source_files_properties(${NATIVE}/vk_shader.cpp PROPERTIES COMPILE_DEFINITIONS ENABLE_HLSL)
 target_link_libraries(main PRIVATE SDL3::SDL3 tomlplusplus::tomlplusplus glslang glslang-default-resource-limits
                       vulkan android log)
-# 16 KB pages, as Android 15 devices may have
-target_link_options(main PRIVATE -Wl,-z,max-page-size=16384)
+# 16 KB pages, as Android 15 devices may have; --gc-sections drops the unused sections the compile flags make
+# (the NDK already passes it for Release, this keeps it even if a build type of its own is chosen)
+target_link_options(main PRIVATE -Wl,--gc-sections -Wl,-z,max-page-size=16384)

@@ -25,14 +25,16 @@ android {
         applicationId "com.datfooldive.defjam"
         minSdk 29
         targetSdk 36
-        versionCode project.hasProperty("versionCode") ? project.versionCode.toInteger() : 1
-        versionName project.hasProperty("versionName") ? project.versionName : "1.4"
+        versionCode project.hasProperty("versionCode") ? project.versionCode.toInteger() : 2
+        versionName project.hasProperty("versionName") ? project.versionName : "1.5-blocknight"
         ndk {
             abiFilters "arm64-v8a"
         }
         externalNativeBuild {
             cmake {
-                arguments "-DANDROID_STL=c++_shared"
+                // the recompiled code is far too slow unoptimized: both build types (debug and release) compile
+                // the native side as Release (NDK: -O3 -DNDEBUG), instead of AGP's default RelWithDebInfo for release
+                arguments "-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=Release"
                 if (project.hasProperty("xbeGenerated")) arguments "-DXBE_GENERATED=${project.xbeGenerated}"
                 if (project.hasProperty("xbeImage")) arguments "-DXBE_IMAGE=${project.xbeImage}"
             }
@@ -45,12 +47,7 @@ android {
             signingConfig signingConfigs.debug
         }
         debug {
-            // the recompiled code is far too slow unoptimized
-            externalNativeBuild {
-                cmake {
-                    arguments "-DCMAKE_BUILD_TYPE=Release"
-                }
-            }
+            // native code is Release in both build types: see defaultConfig's CMAKE_BUILD_TYPE argument
         }
     }
 
