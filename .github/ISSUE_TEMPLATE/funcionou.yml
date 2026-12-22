@@ -1,0 +1,57 @@
+name: ✅ Funcionou no meu aparelho
+description: O APK rodou no seu celular? Conte qual aparelho — isso ajuda a mapear a compatibilidade.
+title: "[funcionou] "
+labels: ["funcionou", "compatibilidade"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por testar! O aparelho de validação oficial é o **moto g47 5G**
+        (Dimensity 6100+, Mali-G57 MC2, Android 16). Saber em quais outros aparelhos roda
+        (e como) ajuda quem está chegando agora.
+  - type: input
+    id: aparelho
+    attributes:
+      label: Aparelho, Android e GPU
+      placeholder: "ex.: moto g54 5G · Android 15 · PowerVR BXM-8-256"
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do APK
+      placeholder: "ex.: 1.5-blocknight"
+    validations:
+      required: true
+  - type: dropdown
+    id: fluidez
+    attributes:
+      label: Como está rodando?
+      options:
+        - Título e intro/luta rodam normalmente
+        - Roda, mas com travadas (digas o FPS ou o que sentiu)
+        - Roda devagar demais (quase parado)
+        - Abriu, mas o jogo não passou de alguma tela
+        - Não abriu / fechou
+    validations:
+      required: true
+  - type: checkboxes
+    id: testado
+    attributes:
+      label: O que você testou
+      options:
+        - label: Título → INICIAR (segurando ~0,5 s) entra no jogo
+        - label: HUD Block Night responde aos toques (soquear/agarrar/correr/chutar)
+        - label: Sticks e D-pad funcionam
+        - label: Ajustes em PT-BR abrem pela engrenagem
+        - label: Macros SOCO/CHUTE/AGARRAR FORTE funcionam
+        - label: FPS desligado por padrão (e o contador liga em Tela)
+  - type: textarea
+    id: observacoes
+    attributes:
+      label: Observações (opcional)
+      placeholder: "ex.: tela 120 Hz, controle BT conectado, resolução 720p..."
+  - type: input
+    id: sha
+    attributes:
+      label: SHA-256 do APK (opcional, mas garante que é deste build)

@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Def Jam 2 PT-BR — Android nativo · HUD Block Night</title>
+<meta name="description" content="Def Jam: Fight for NY (Xbox, 2004) port nativo Android arm64 — sem emulador, Vulkan + SDL3, HUD Block Night animado a cada toque, visual e ajustes em PT-BR. APK 25,6 MB validado no moto g47 5G.">
+<meta name="theme-color" content="#0A141E">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Def Jam 2 PT-BR">
+<meta property="og:title" content="Def Jam 2 PT-BR — Android nativo · HUD Block Night">
+<meta property="og:description" content="Port nativo arm64 do Def Jam: Fight for NY (Xbox) com HUD Block Night animado, visual Android PT-BR e APK validado no moto g47 5G (QA 41 PASS).">
+<meta property="og:url" content="https://keduzbyte.github.io/defjam2-ptbr-android/">
+<meta property="og:image" content="https://keduzbyte.github.io/defjam2-ptbr-android/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Def Jam 2 PT-BR — Android nativo · HUD Block Night">
+<meta name="twitter:description" content="Def Jam: Fight for NY (Xbox) nativo no Android: Vulkan + SDL3, sem emulador, HUD Block Night, tudo em PT-BR.">
+<meta name="twitter:image" content="https://keduzbyte.github.io/defjam2-ptbr-android/social-preview.png">
+<style>
+:root{
+  --bg:#060c14; --bg2:#09131e; --glass:#0a141e; --panel:#0c1a28; --line:#1c3348; --line2:#24384c;
+  --text:#eef5fc; --dim:#93a7ba; --faint:#5f7690;
+  --amber:#ffb347; --gold:#f2c14e; --gold2:#ffe7a8; --ice:#7fd7ff; --mint:#8be6a8; --violet:#b69cff;
+  --fire:#ff8a4c; --cyan:#6fe3e1; --steel:#dce6f2;
+  --radius:18px; --max:1120px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{animation:none!important; transition:none!important}}
+body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font); line-height:1.6; -webkit-font-smoothing:antialiased}
+img{max-width:100%; height:auto; display:block}
+a{color:var(--ice); text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono); font-size:.88em; background:rgba(127,215,255,.08); border:1px solid rgba(127,215,255,.16); padding:1px 6px; border-radius:6px; color:#cdeeff}
+:focus-visible{outline:2px solid var(--ice); outline-offset:3px; border-radius:6px}
+.wrap{width:min(var(--max), 100% - 40px); margin-inline:auto}
+.skip{position:absolute; left:-999px; top:8px; background:var(--gold); color:#111; padding:8px 14px; border-radius:8px; z-index:99}
+.skip:focus{left:8px}
+
+/* ---------- topo ---------- */
+.nav{position:sticky; top:0; z-index:50; backdrop-filter:blur(14px); background:rgba(6,12,20,.78); border-bottom:1px solid rgba(28,51,72,.7)}
+.nav-in{display:flex; align-items:center; gap:14px; height:62px}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.02em; color:var(--text); white-space:nowrap}
+.brand img{width:34px; height:34px; border-radius:9px; box-shadow:0 0 0 1px var(--line2), 0 0 18px rgba(255,179,71,.18)}
+.brand b{color:var(--gold)}
+.nav nav{display:flex; gap:4px; margin-left:auto; flex-wrap:nowrap; overflow:auto; scrollbar-width:none}
+.nav nav::-webkit-scrollbar{display:none}
+.nav nav a{color:var(--dim); font-size:14px; font-weight:600; padding:8px 11px; border-radius:9px; white-space:nowrap}
+.nav nav a:hover{color:var(--text); text-decoration:none; background:rgba(127,215,255,.08)}
+.nav .nav-cta{margin-left:6px; flex:none}
+
+/* ---------- botões ---------- */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 20px; border-radius:12px; font-weight:800; font-size:15px; line-height:1.2; border:1px solid var(--line2); color:var(--text); background:rgba(23,49,74,.55); transition:transform .15s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease}
+.btn:hover{text-decoration:none; transform:translateY(-2px); border-color:var(--ice); box-shadow:0 8px 26px rgba(127,215,255,.14)}
+.btn-primary{background:linear-gradient(180deg, #ffc267, #f29a2e); border-color:#ffd28a; color:#1a1002; box-shadow:0 8px 28px rgba(255,179,71,.28)}
+.btn-primary:hover{border-color:#fff0c9; box-shadow:0 12px 34px rgba(255,179,71,.4)}
+.btn-ghost{background:transparent}
+.btn-sm{padding:8px 13px; font-size:13px; border-radius:10px}
+.btn svg{width:17px; height:17px; flex:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative; overflow:hidden; padding:54px 0 42px; background:
+  radial-gradient(900px 420px at 78% 12%, rgba(255,179,71,.12), transparent 62%),
+  radial-gradient(760px 380px at 8% 86%, rgba(127,215,255,.09), transparent 62%),
+  linear-gradient(180deg, #070e17, var(--bg))}
+.hero .ring{position:absolute; pointer-events:none; opacity:.55; transform:translateZ(0)}
+.ring-a{width:560px; height:560px; right:-190px; top:-180px; animation:spin 46s linear infinite}
+.ring-b{width:420px; height:420px; left:-170px; bottom:-190px; animation:spin 38s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-in{position:relative; text-align:center}
+.banner-frame{position:relative; border-radius:22px; padding:2px; background:linear-gradient(120deg, rgba(255,179,71,.55), rgba(127,215,255,.4) 45%, rgba(28,51,72,.2) 70%, rgba(242,193,78,.5)); box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(10,20,30,.8)}
+.banner-frame img{border-radius:20px; width:100%; height:auto}
+.hero .eyebrow{margin:30px 0 0; color:var(--ice); font-size:12.5px; font-weight:800; letter-spacing:.22em; text-transform:uppercase}
+.hero h1{margin:10px auto 6px; font-size:clamp(30px, 5.2vw, 54px); line-height:1.05; letter-spacing:-.01em; font-weight:900}
+.hero h1 span{display:block; font-size:.56em; font-weight:800; color:var(--gold); letter-spacing:.16em; margin-top:4px}
+.hero .lead{max-width:760px; margin:16px auto 0; color:#c4d3e2; font-size:clamp(15px, 2vw, 18px)}
+.cta{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:26px 0 0}
+.chips{list-style:none; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:0; margin:24px 0 0}
+.chips li{font-size:12.5px; font-weight:700; color:#cfe0ee; background:rgba(12,26,40,.82); border:1px solid var(--line2); padding:6px 12px; border-radius:999px}
+.chips li b{color:var(--gold2); font-weight:800}
+.chips .ok{color:var(--mint); border-color:rgba(139,230,168,.4)}
+
+/* ---------- seções ---------- */
+.section{padding:64px 0; border-top:1px solid rgba(28,51,72,.45)}
+.section:nth-of-type(even){background:linear-gradient(180deg, rgba(9,19,30,.55), rgba(6,12,20,0))}
+.head{max-width:780px; margin-bottom:34px}
+.head.center{margin-inline:auto; text-align:center}
+.kicker{display:inline-flex; align-items:center; gap:8px; color:var(--amber); font-size:12px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; margin:0}
+.head h2{margin:8px 0 10px; font-size:clamp(25px, 3.6vw, 38px); line-height:1.12; font-weight:900; letter-spacing:-.01em}
+.head p{margin:0; color:var(--dim); font-size:16px}
+.head p b{color:var(--text)}
+
+/* ---------- demo ---------- */
+.demo-frame{position:relative; border-radius:20px; padding:2px; background:linear-gradient(130deg, rgba(127,215,255,.5), rgba(28,51,72,.35) 40%, rgba(255,179,71,.5)); box-shadow:0 26px 70px rgba(0,0,0,.5)}
+.demo-frame img{border-radius:18px; width:100%; height:auto}
+.demo-frame .tag{position:absolute; left:16px; top:16px; font-size:11.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#0b131c; background:linear-gradient(180deg, #ffe7a8, #f2c14e); padding:6px 11px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.demo-cap{color:var(--dim); font-size:14px; text-align:center; margin:14px auto 0; max-width:780px}
+.demo-cap b{color:var(--text)}
+
+/* ---------- grid de cards ---------- */
+.cards{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px}
+.card{position:relative; padding:22px; border-radius:var(--radius); border:1px solid var(--line); background:linear-gradient(160deg, rgba(15,30,45,.92), rgba(8,16,25,.96)); overflow:hidden; transition:transform .18s ease, border-color .2s ease, box-shadow .2s ease}
+.card::after{content:""; position:absolute; inset:0 0 auto 0; height:2px; background:linear-gradient(90deg, transparent, var(--accent, var(--amber)), transparent); opacity:.55}
+.card:hover{transform:translateY(-4px); border-color:var(--accent, var(--line2)); box-shadow:0 18px 40px rgba(0,0,0,.42)}
+.card .ico{display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid var(--line2); font-size:21px; margin-bottom:14px}
+.card h3{margin:0 0 7px; font-size:17px; font-weight:800; color:var(--text)}
+.card p{margin:0; color:var(--dim); font-size:14.5px}
+.card p b{color:var(--text); font-weight:700}
+.card .accent{color:var(--accent, var(--amber))}
+
+/* ---------- galeria ---------- */
+.gallery{display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:16px}
+.shot{position:relative; display:block; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#04090f; box-shadow:0 16px 40px rgba(0,0,0,.35); transition:transform .18s ease, border-color .2s ease, box-shadow .2s ease}
+.shot:hover{transform:translateY(-4px); border-color:var(--ice); box-shadow:0 22px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(127,215,255,.25); text-decoration:none}
+.shot img{width:100%; aspect-ratio:20/9; object-fit:cover; transition:transform .35s ease}
+.shot:hover img{transform:scale(1.025)}
+.shot figcaption{position:absolute; inset:auto 0 0 0; padding:34px 14px 11px; font-size:13px; font-weight:700; color:var(--text); background:linear-gradient(180deg, transparent, rgba(3,8,13,.92)); display:flex; justify-content:space-between; gap:10px; align-items:end}
+.shot figcaption span{color:var(--dim); font-weight:600; font-size:12px; white-space:nowrap}
+details.more{margin-top:18px; border:1px solid var(--line); border-radius:14px; background:rgba(9,18,29,.6); padding:0 18px}
+details.more summary{cursor:pointer; padding:14px 0; font-weight:800; font-size:14px; color:var(--dim); list-style:none; display:flex; align-items:center; gap:8px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"▸"; color:var(--amber); transition:transform .15s ease}
+details.more[open] summary::before{transform:rotate(90deg)}
+details.more[open] summary{padding-bottom:8px}
+details.more .gallery{padding-bottom:18px}
+
+/* ---------- instalar / passos ---------- */
+.split{display:grid; grid-template-columns:1.15fr .85fr; gap:28px; align-items:start}
+@media (max-width:880px){.split{grid-template-columns:1fr}}
+.steps{list-style:none; margin:0; padding:0; counter-reset:step; display:grid; gap:12px}
+.steps li{position:relative; padding:16px 18px 16px 64px; border:1px solid var(--line); border-radius:14px; background:rgba(10,20,30,.72)}
+.steps li::before{counter-increment:step; content:counter(step); position:absolute; left:16px; top:16px; width:32px; height:32px; display:grid; place-items:center; border-radius:10px; font-weight:900; color:#1a1002; background:linear-gradient(180deg, #ffd28a, #f2a93c); box-shadow:0 0 18px rgba(255,179,71,.25)}
+.steps h3{margin:0 0 3px; font-size:15.5px; font-weight:800}
+.steps p{margin:0; color:var(--dim); font-size:14px}
+.steps code, .panel code, .faq code, .dados code{font-family:var(--mono); font-size:.88em; background:rgba(127,215,255,.08); border:1px solid rgba(127,215,255,.16); padding:1px 6px; border-radius:6px; color:#cdeeff}
+.panel{border:1px solid var(--line); border-radius:16px; background:linear-gradient(165deg, rgba(15,30,45,.9), rgba(8,16,25,.96)); padding:22px}
+.panel h3{margin:0 0 10px; font-size:16px; font-weight:800}
+.panel p{margin:0 0 10px; color:var(--dim); font-size:14px}
+.panel ul{margin:0; padding-left:18px; color:var(--dim); font-size:14px}
+.panel li{margin:5px 0}
+.callout{display:flex; gap:14px; align-items:center; margin-top:16px; padding:18px; border-radius:16px; border:1px solid rgba(242,193,78,.42); background:linear-gradient(120deg, rgba(255,179,71,.12), rgba(10,20,30,.7)); transition:border-color .2s ease, transform .18s ease}
+.callout:hover{border-color:var(--gold); transform:translateY(-2px); text-decoration:none}
+.callout .big{font-size:30px; line-height:1}
+.callout b{display:block; color:var(--gold2); font-size:16px}
+.callout span{color:var(--dim); font-size:13.5px}
+.sha{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; padding:10px 12px; border:1px dashed var(--line2); border-radius:12px; background:rgba(4,10,16,.6)}
+.sha code{font-family:var(--mono); font-size:11.5px; color:#bfe4f7; word-break:break-all; flex:1; min-width:200px; border:0; background:none; padding:0}
+.copy{cursor:pointer; font:inherit; font-size:12px; font-weight:800; padding:7px 11px; border-radius:9px; border:1px solid var(--line2); background:rgba(23,49,74,.6); color:var(--text)}
+.copy:hover{border-color:var(--ice)}
+.copy.done{border-color:var(--mint); color:var(--mint)}
+
+/* ---------- dados ---------- */
+.dados{display:grid; grid-template-columns:1.1fr .9fr; gap:26px; align-items:start}
+@media (max-width:880px){.dados{grid-template-columns:1fr}}
+.table-wrap{overflow:auto; border:1px solid var(--line); border-radius:14px}
+table{border-collapse:collapse; width:100%; font-size:13.5px}
+th,td{text-align:left; padding:11px 13px; border-bottom:1px solid rgba(28,51,72,.7); vertical-align:top}
+th{color:var(--dim); font-size:12px; letter-spacing:.08em; text-transform:uppercase; background:rgba(12,25,38,.75); white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td code{font-family:var(--mono); font-size:11.5px; word-break:break-all; color:#cdeeff}
+.note{font-size:12.5px; color:var(--faint); margin-top:10px}
+
+/* ---------- faq ---------- */
+.faq{display:grid; gap:10px; max-width:900px; margin-inline:auto}
+.faq details{border:1px solid var(--line); border-radius:14px; background:rgba(10,20,30,.7); padding:0 18px}
+.faq summary{cursor:pointer; list-style:none; padding:16px 0; font-weight:800; font-size:15px; display:flex; gap:10px; align-items:baseline}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"＋"; color:var(--amber); font-weight:900}
+.faq details[open] summary::before{content:"－"}
+.faq details p{margin:0 0 16px; color:var(--dim); font-size:14.5px}
+.faq details p code{font-family:var(--mono)}
+
+/* ---------- stack ---------- */
+.stack{display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:0}
+.stack li{font-size:12.5px; font-weight:700; color:#cfe0ee; background:rgba(12,26,40,.8); border:1px solid var(--line2); padding:7px 12px; border-radius:10px}
+.qa-bar{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-top:22px}
+.qa-stat{padding:16px; border-radius:14px; border:1px solid var(--line); background:rgba(10,20,30,.72); text-align:center}
+.qa-stat b{display:block; font-size:24px; font-weight:900; color:var(--mint)}
+.qa-stat span{color:var(--dim); font-size:12.5px}
+.qa-stat.warn b{color:var(--gold2)}
+
+/* ---------- rodapé ---------- */
+footer{border-top:1px solid var(--line); background:#050a11; padding:38px 0 30px; color:var(--dim); font-size:13.5px}
+.foot{display:grid; grid-template-columns:1.2fr .8fr .8fr; gap:26px}
+@media (max-width:800px){.foot{grid-template-columns:1fr}}
+.foot h4{margin:0 0 8px; color:var(--text); font-size:13px; letter-spacing:.1em; text-transform:uppercase}
+.foot p{margin:0 0 8px}
+.foot ul{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+.foot .legal{grid-column:1/-1; border-top:1px solid rgba(28,51,72,.6); padding-top:16px; color:var(--faint); font-size:12.5px}
+.foot .legal b{color:var(--dim)}
+@media (max-width:640px){
+  .nav nav{display:none}
+  .nav .nav-cta{margin-left:auto}
+  .hero{padding:26px 0 30px}
+  .section{padding:46px 0}
+  .steps li{padding-left:58px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#" aria-label="Def Jam 2 PT-BR — início">
+      <img src="icon.png" alt="" width="34" height="34">
+      <span>Def Jam <b>2 PT-BR</b></span>
+    </a>
+    <nav aria-label="Seções">
+      <a href="#demo">Demonstração</a>
+      <a href="#destaques">Destaques</a>
+      <a href="#capturas">Capturas</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#dados">Dados do jogo</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-sm nav-cta" href="https://github.com/keduzbyte/defjam2-ptbr-android/releases/latest/download/DefJam2-PTBR-v1.5-blocknight.apk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+      Baixar APK
+    </a>
+  </div>
+</header>
+
+<main id="conteudo">
+
+  <section class="hero">
+    <svg class="ring ring-a" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="92" fill="none" stroke="#24384c" stroke-width=".8" stroke-dasharray="2 5"/>
+      <circle cx="100" cy="100" r="84" fill="none" stroke="#ffb347" stroke-width="1.4" stroke-dasharray="52 118" opacity=".8"/>
+      <circle cx="100" cy="100" r="74" fill="none" stroke="#7fd7ff" stroke-width="1" stroke-dasharray="30 140" opacity=".7"/>
+      <circle cx="100" cy="100" r="96" fill="none" stroke="#f2c14e" stroke-width=".6" stroke-dasharray="1 9" opacity=".7"/>
+    </svg>
+    <svg class="ring ring-b" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="90" fill="none" stroke="#24384c" stroke-width=".8" stroke-dasharray="2 5"/>
+      <circle cx="100" cy="100" r="82" fill="none" stroke="#7fd7ff" stroke-width="1.4" stroke-dasharray="40 130" opacity=".8"/>
+      <circle cx="100" cy="100" r="72" fill="none" stroke="#8be6a8" stroke-width="1" stroke-dasharray="24 145" opacity=".6"/>
+    </svg>
+
+    <div class="wrap hero-in">
+      <div class="banner-frame">
+        <img src="banner.png" width="1600" height="500" alt="Def Jam: Fight for NY — port nativo Android, sem emulador, PT-BR — banner com o HUD Block Night (luva, tênis, mão, escudo e engrenagem em anéis de vidro escuro com acentos âmbar, gelo, menta e violeta)">
+      </div>
+
+      <p class="eyebrow">Port nativo Android · sem emulador · HUD e painel em PT-BR</p>
+      <h1>Def Jam: Fight for NY<span>Android arm64 · HUD Block Night</span></h1>
+      <p class="lead">O clássico de <b>2004</b> da EA/AKI rodando nativo em <b>Vulkan + SDL3</b> — o <code>default.xbe</code> do Xbox recompilado para C++ e compilado para arm64. Com o HUD de toque redesenhado em vidro escuro, um acento por ação, animações a cada toque, ajustes e editor em PT-BR.</p>
+
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/keduzbyte/defjam2-ptbr-android/releases/latest/download/DefJam2-PTBR-v1.5-blocknight.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+          Baixar APK · 25,6 MB
+        </a>
+        <a class="btn" href="https://github.com/keduzbyte/defjam2-ptbr-android/releases/latest">Release v1.5-blocknight</a>
+        <a class="btn btn-ghost" href="https://github.com/keduzbyte/defjam2-ptbr-android">Código no GitHub</a>
+      </div>
+
+      <ul class="chips">
+        <li>Android <b>10+</b></li>
+        <li><b>arm64-v8a</b></li>
+        <li>Vulkan <b>1.1+</b></li>
+        <li>25,6 MB · sem emulador</li>
+        <li class="ok"><b>QA 41 PASS</b> · 0 FAIL no moto g47 5G</li>
+        <li>GPL-3.0</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="demo" class="section">
+    <div class="wrap">
+      <div class="head center">
+        <p class="kicker">Demonstração</p>
+        <h2>O HUD Block Night em ação</h2>
+        <p>Gravação real no <b>moto g47 5G</b> (2400×1080): toques em <b>SOCO</b>, <b>AGARRAR</b>, stick <b>MOVER</b>, macros e <b>INICIAR</b> — do título ao menu principal do jogo, com cada botão respondendo com mola, pop, halo e ripple.</p>
+      </div>
+      <figure style="margin:0">
+        <div class="demo-frame">
+          <span class="tag">moto g47 5G · 960×432</span>
+          <img src="demo.gif" width="960" height="432" loading="lazy" decoding="async" alt="GIF de gameplay do Def Jam 2 PT-BR no moto g47 5G: no título, o HUD Block Night anima ao toque em SOCO, AGARRAR, stick MOVER e macros SOCO FORTE e AGARRAR FORTE; INICIAR entra no jogo e chega ao menu principal">
+        </div>
+        <figcaption class="demo-cap">Título → toques no HUD → <b>INICIAR</b> → menu principal do jogo. O contador de FPS vem <b>desligado</b>; os botões usam rótulos em PT-BR e zero letras do controle Xbox.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="destaques" class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Destaques</p>
+        <h2>O que este build adiciona ao port base</h2>
+        <p>Construído em cima do <a href="https://github.com/PotatoRecomp/DefJam-FFNY-Android">PotatoRecomp/DefJam-FFNY-Android</a> v1.4 (GPL-3.0): mesma base sólida do Xbox recompilado, com uma camada nova de interface, toque e otimização.</p>
+      </div>
+      <div class="cards">
+        <article class="card" style="--accent: var(--amber)">
+          <div class="ico" aria-hidden="true">🌃</div>
+          <h3>HUD &ldquo;Block Night&rdquo;</h3>
+          <p>Dezenove controles de <b>vidro escuro</b> <code>#0A141E</code> desenhados em tempo real: aro duplo, <b>um acento por ação</b>, 3 arcos girando, ticks e icones brancos com contorno. Nada de letras A/B/X/Y.</p>
+        </article>
+        <article class="card" style="--accent: var(--ice)">
+          <div class="ico" aria-hidden="true">✨</div>
+          <h3>Animação a cada toque</h3>
+          <p><b>Mola de pressão</b> com quique, <b>pop do ícone</b>, halo radial, arcos que aceleram (1,2 → 3,8 rad/s) e <b>ripple com 6 faíscas</b> saindo do dedo — em todo toque, no controle tocado.</p>
+        </article>
+        <article class="card" style="--accent: var(--gold)">
+          <div class="ico" aria-hidden="true">📱</div>
+          <h3>Visual oficial Android</h3>
+          <p>Tema escuro nativo <b>Block Night</b> (obsidiana, cantos de 7 dp, ouro/gelo) nos Ajustes e no editor; nome <b>Def Jam 2 PT-BR</b>, ícone novo, FPS <b>desligado</b> por padrão e tela sempre ligada.</p>
+        </article>
+        <article class="card" style="--accent: var(--mint)">
+          <div class="ico" aria-hidden="true">🕹️</div>
+          <h3>Controles completos + macros</h3>
+          <p>Sticks <b>MOVER</b> e <b>CÂMERA</b> (fixo, flutuante ou deslizar), D-pad de 4 setas, AGARRAR/CORRER/CHUTE/SOCO, PESADO/DEFENDER/ALVO, INICIAR/VOLTAR e os macros <b>SOCO/CHUTE/AGARRAR FORTE</b>.</p>
+        </article>
+        <article class="card" style="--accent: var(--cyan)">
+          <div class="ico" aria-hidden="true">⚡</div>
+          <h3>Toque otimizado</h3>
+          <p><b>20 % mais área de toque</b> que o desenho, entrega sem buffering (<code>requestUnbufferedDispatch</code>) e <b>redraw só enquanto algo anima</b>: parado, o HUD não gasta CPU/GPU.</p>
+        </article>
+        <article class="card" style="--accent: var(--violet)">
+          <div class="ico" aria-hidden="true">🔧</div>
+          <h3>Build nativo otimizado</h3>
+          <p>Release nos dois tipos de build: <code>-O3</code>, <code>NDEBUG</code>, <code>--gc-sections</code>, páginas de 16 KB — NDK 30, <code>compileSdk 36</code>, CMake 3.22.1. Validado com <b>QA automatizada 41 PASS · 0 FAIL</b>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="capturas" class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Capturas</p>
+        <h2>Telas do build v1.5-blocknight</h2>
+        <p>Todas em <b>2400×1080</b>, no moto g47 5G. Clique para abrir a imagem em tamanho original.</p>
+      </div>
+      <div class="gallery">
+        <a class="shot" href="screenshots/05_hud_blocknight_titulo.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/05_hud_blocknight_titulo.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Título do jogo com o HUD Block Night: botões de vidro com rótulos em PT-BR e sem contador de FPS"><figcaption>Título — HUD Block Night <span>sem FPS no canto</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/06_ajustes_ptbr.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/06_ajustes_ptbr.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Painel de Ajustes em PT-BR no tema escuro nativo, com abas GRÁFICOS, DESEMPENHO, TELA, CONTROLES e EXTRAS"><figcaption>Ajustes — PT-BR, tema escuro <span>abas nativas</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/07_hold_agarrar.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/07_hold_agarrar.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Botão AGARRAR segurado: halo verde-menta, anel aceso, ícone com pop e ripple"><figcaption>AGARRAR segurado <span>halo + ripple + pop</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/08_hold_soco.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/08_hold_soco.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Botão SOCO segurado: halo âmbar sobre os personagens"><figcaption>SOCO segurado <span>âmbar aceso</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/09_hold_iniciar.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/09_hold_iniciar.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Botão INICIAR segurado no título, dourado aceso, iniciando o jogo"><figcaption>INICIAR segurado <span>começa o jogo</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/10_hold_mover.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/10_hold_mover.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Stick esquerdo MOVER arrastado: knob deslocado, feixe direcional e halo"><figcaption>Stick MOVER arrastado <span>knob + feixe</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/11_hold_macro_soco_forte.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/11_hold_macro_soco_forte.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Macro SOCO FORTE pressionado, com selo de raio e acento laranja"><figcaption>Macro SOCO FORTE <span>selo de raio</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/12_hold_dpad_direita.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/12_hold_dpad_direita.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Seta direita do D-pad pressionada, com halo e chevron"><figcaption>D-pad — seta direita <span>chevron aceso</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/14_hold_chute.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/14_hold_chute.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Botão CHUTE pressionado no título, com halo gelo"><figcaption>CHUTE segurado <span>gelo aceso</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/15_hold_camera.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/15_hold_camera.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Stick direito CÂMERA arrastado: knob deslocado e halo"><figcaption>Stick CÂMERA arrastado <span>knob + halo</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/16_hold_correr.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/16_hold_correr.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Botão CORRER pressionado: halo violeta e chevron duplo"><figcaption>CORRER segurado <span>violeta aceso</span></figcaption></figure>
+        </a>
+        <a class="shot" href="screenshots/13_thx_hud_blocknight.jpg" target="_blank" rel="noopener">
+          <figure style="margin:0"><img src="screenshots/13_thx_hud_blocknight.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Abertura THX Game com o HUD Block Night por cima"><figcaption>THX — abertura com o HUD novo <span>logo THX</span></figcaption></figure>
+        </a>
+      </div>
+      <details class="more">
+        <summary>Build base — HUD anterior (antes)</summary>
+        <div class="gallery">
+          <a class="shot" href="screenshots/01_titulo_hud.jpg" target="_blank" rel="noopener">
+            <figure style="margin:0"><img src="screenshots/01_titulo_hud.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Build base anterior: título com botões de letras A/B/X/Y e contador de 59 FPS"><figcaption>Build base — HUD anterior <span>antes</span></figcaption></figure>
+          </a>
+          <a class="shot" href="screenshots/02_ajustes_base.jpg" target="_blank" rel="noopener">
+            <figure style="margin:0"><img src="screenshots/02_ajustes_base.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Ajustes do build base em inglês, estilo ImGui"><figcaption>Ajustes do build base <span>antes</span></figcaption></figure>
+          </a>
+          <a class="shot" href="screenshots/03_intro_com_hud.jpg" target="_blank" rel="noopener">
+            <figure style="margin:0"><img src="screenshots/03_intro_com_hud.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Intro do jogo com o HUD base"><figcaption>Intro — HUD base</figcaption></figure>
+          </a>
+          <a class="shot" href="screenshots/04_atracao.jpg" target="_blank" rel="noopener">
+            <figure style="margin:0"><img src="screenshots/04_atracao.jpg" width="2400" height="1080" loading="lazy" decoding="async" alt="Atração do jogo com o HUD base a 31 FPS"><figcaption>Atração — HUD base</figcaption></figure>
+          </a>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="instalar" class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Instalar</p>
+        <h2>Do download ao primeiro golpe</h2>
+        <p>Requisitos: <b>Android 10 (API 29)+</b>, <b>arm64-v8a</b> e driver <b>Vulkan 1.1+</b>. O APK não inclui os arquivos da EA — você usa a sua cópia do dump Xbox USA.</p>
+      </div>
+      <div class="split">
+        <ol class="steps">
+          <li>
+            <h3>Baixe o APK</h3>
+            <p><a href="https://github.com/keduzbyte/defjam2-ptbr-android/releases/latest/download/DefJam2-PTBR-v1.5-blocknight.apk">DefJam2-PTBR-v1.5-blocknight.apk</a> — 25,6 MB. Se o Play Protect avisar, toque em <b>Mais detalhes → Instalar mesmo assim</b> (APK debug-assinado, como o port base).</p>
+          </li>
+          <li>
+            <h3>Abra e permita o acesso aos arquivos</h3>
+            <p>No primeiro uso, o diálogo <b>Storage access</b> pede acesso ao armazenamento: <b>Allow access</b> e ative <b>Permitir acesso para gerenciar todos os arquivos</b> para o Def Jam 2 PT-BR.</p>
+          </li>
+          <li>
+            <h3>Coloque a sua ISO do Xbox na pasta <code>DefJam</code></h3>
+            <p>Copie o dump para <code>/storage/emulated/0/DefJam/</code> (qualquer arquivo <code>.iso</code>; recomendado <code>defjam_ffny_usa.iso</code>). Sem PC? Use o botão <b>Import game</b> do app — ele copia a ISO escolhida para você. Veja o <a href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/docs/INSTALAR-SEM-PC.md">guia só pelo celular</a>.</p>
+          </li>
+          <li>
+            <h3>Jogue</h3>
+            <p>THX → intro → título. <b>Segure INICIAR ~0,45–0,65 s</b> para entrar (toque curto não conta no título). O resto é com o HUD Block Night — e a engrenagem abre os Ajustes em PT-BR.</p>
+          </li>
+        </ol>
+
+        <div>
+          <a class="callout" href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/docs/INSTALAR-SEM-PC.md">
+            <span class="big" aria-hidden="true">📱</span>
+            <span>
+              <b>Não tem PC? Tem guia só para celular</b>
+              <span>Baixar, extrair com ZArchiver, importar pelo app e resolver os avisos — passo a passo com capturas de texto e tabela de problemas.</span>
+            </span>
+          </a>
+
+          <div class="panel" style="margin-top:16px">
+            <h3>APK v1.5-blocknight</h3>
+            <p>Pacote <code>com.datfooldive.defjam</code> · <code>versionName 1.5-blocknight</code> (<code>versionCode 2</code>) · minSdk 29 · targetSdk 36 · label <b>Def Jam 2 PT-BR</b>.</p>
+            <div class="sha">
+              <code id="sha">3cfba9c07da4d1500896d750ceb6ac52b2773f51c05458b254594e7a752fd201</code>
+              <button class="copy" type="button" data-copy="#sha">Copiar SHA-256</button>
+            </div>
+            <ul style="margin-top:14px">
+              <li><b>Testado no moto g47 5G</b> (Dimensity 6100+, Mali-G57 MC2, Android 16, 2400×1080).</li>
+              <li>Boot em <b>3,5 s</b>; HUD nos <b>21 alvos</b> com animações medidas; Ajustes abrindo e fechando.</li>
+              <li>Sem FATAL, ANR ou erro da tag <code>defjam</code> no logcat durante o QA.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dados" class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Dados do jogo</p>
+        <h2>O APK não distribui arquivos da EA</h2>
+        <p>Você precisa da sua cópia legal do <b>Def Jam: Fight for NY do Xbox USA</b> (title id <code>0x45410049</code>). O ISO ou a árvore extraída ficam em <code>/storage/emulated/0/DefJam/</code> (ou no topo do cartão SD). Os saves ficam na mesma pasta — desinstalar o app não apaga o progresso.</p>
+      </div>
+      <div class="dados">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Arquivo</th><th>Tamanho</th><th>SHA-1</th></tr></thead>
+            <tbody>
+              <tr><td><code>Def Jam - Fight for NY (USA).xiso.iso</code></td><td>3.023.831.040 B<br>≈ 2,81 GiB</td><td><code>213529352df683119876075c5eec76e21c83a873</code></td></tr>
+              <tr><td><code>default.xbe</code> (dentro do dump)</td><td>3.284.992 B</td><td><code>4352dc8438bce03e792fab51e5cbf24ef492f770</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Como o app procura</h3>
+          <ul>
+            <li>Qualquer <code>.iso</code> em <code>/storage/emulated/0/DefJam/</code> (recomendado: <code>defjam_ffny_usa.iso</code>) ou pasta <code>DefJam</code> na raiz do cartão SD.</li>
+            <li>Ou a árvore extraída com <code>default.xbe</code> + <code>assets/</code>, <code>audio/</code>, <code>fonts/</code>, <code>motion/</code>, <code>movies/</code>, <code>screens/</code>.</li>
+            <li>O app confere o <b>SHA-1 do <code>default.xbe</code></b>: outro dump (região ou modificação diferente) não é aceito.</li>
+            <li>Sem PC: o botão <b>Import game</b> copia a ISO escolhida no seletor de arquivos do Android para a pasta <code>DefJam</code>.</li>
+          </ul>
+          <p class="note">Erros e crashes ficam em <code>defjam.log</code> na pasta <code>DefJam</code>; no release, as linhas de erro também aparecem em <code>adb logcat -s defjam</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="qa" class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Qualidade</p>
+        <h2>QA no aparelho de verdade</h2>
+        <p>Bateria automatizada via ADB no <b>moto g47 5G</b> (Android 16): boot, Ajustes PT-BR, 21 alvos do HUD com captura antes/durante/depois e diff de pixels na área de cada controle, avanço do título (START → A → B → START → A) e varredura de logcat.</p>
+      </div>
+      <div class="qa-bar">
+        <div class="qa-stat"><b>41</b><span>PASS</span></div>
+        <div class="qa-stat"><b>0</b><span>FAIL</span></div>
+        <div class="qa-stat"><b>0</b><span>WARN</span></div>
+        <div class="qa-stat warn"><b>21 / 21</b><span>alvos do HUD com animação</span></div>
+        <div class="qa-stat"><b>3,5 s</b><span>boot (THX)</span></div>
+        <div class="qa-stat"><b>0</b><span>FATAL · ANR · erro defjam</span></div>
+      </div>
+      <p class="note">Log: <code>defjam_qa_run2.log</code> · detalhes no <a href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/CHANGELOG.md">CHANGELOG</a>. Diffs de ROI no hold: SOCO Δ33,5 · AGARRAR Δ38,7–41,3 · INICIAR Δ33,0 · MOVER Δ39,0 · CÂMERA Δ28,1 · macros Δ9,7/11,9/20,2 · setas Δ15,5–20,2.</p>
+    </div>
+  </section>
+
+  <section id="stack" class="section">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Por dentro</p>
+        <h2>Stack e código aberto</h2>
+        <p>Recompilação estática do <code>default.xbe</code> (19.315 funções, 740.683 instruções) com o SDK XboxXBE-Recomp; host SDL3 + Vulkan; HUD e painéis em Java/Kotlin-free Android nativo; build Gradle + CMake + NDK. Tudo sob <b>GPL-3.0</b>.</p>
+      </div>
+      <ul class="stack">
+        <li>XboxXBE-Recomp</li>
+        <li>PotatoRecomp v1.4</li>
+        <li>Vulkan 1.1+</li>
+        <li>SDL3 3.4.16</li>
+        <li>NDK 30.0.16138531</li>
+        <li>CMake 3.22.1</li>
+        <li>compileSdk 36</li>
+        <li>Gradle 8.11.1 · AGP 8.10.1</li>
+        <li>-O3 · NDEBUG · 16 KB pages</li>
+        <li>HUD: Canvas vetorial + 10 ícones PNG 512²</li>
+        <li>GPL-3.0</li>
+      </ul>
+      <div class="cta" style="justify-content:flex-start; margin-top:24px">
+        <a class="btn" href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/docs/HUD-BLOCK.md">Documento do HUD Block Night</a>
+        <a class="btn" href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/README-PROJETO.md">README técnico do projeto</a>
+        <a class="btn" href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/CHANGELOG.md">Changelog</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section">
+    <div class="wrap">
+      <div class="head center">
+        <p class="kicker">Dúvidas</p>
+        <h2>Perguntas frequentes</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>É emulador?</summary>
+          <p>Não. O <code>default.xbe</code> (x86) é recompilado estaticamente para C++ e compilado como biblioteca nativa <code>arm64-v8a</code> (<code>libmain.so</code>), com render Vulkan e SDL3. Não há BIOS, não há ROM de emulador, não há camada de tradução em tempo de execução.</p>
+        </details>
+        <details>
+          <summary>O APK já tem o jogo?</summary>
+          <p>Não. O APK tem 25,6 MB e inclui só o port (código, HUD e ícones). Os arquivos do jogo (EA/AKI) não são distribuídos: você usa a sua ISO do Xbox USA, cujo <code>default.xbe</code> tem SHA-1 <code>4352dc84…</code>.</p>
+        </details>
+        <details>
+          <summary>Funciona em qualquer Android?</summary>
+          <p>Precisa de Android 10 (API 29) ou mais novo, CPU <b>arm64-v8a</b> e driver <b>Vulkan 1.1+</b>. O aparelho de teste oficial é o <b>moto g47 5G</b> (Dimensity 6100+, Mali-G57 MC2, 2400×1080, Android 16). Outros aparelhos com Vulkan 1.1+ devem funcionar, mas não foram validados nesta release.</p>
+        </details>
+        <details>
+          <summary>Por que o app pede acesso a todos os arquivos?</summary>
+          <p>Para ler a ISO do jogo em <code>/storage/emulated/0/DefJam/</code> e gravar os saves na mesma pasta (assim desinstalar não apaga o progresso). Sem essa permissão, o importador ainda pode copiar a ISO para a pasta privada do app.</p>
+        </details>
+        <details>
+          <summary>O contador de FPS some — como faço para aparecer?</summary>
+          <p>Ele vem desligado por padrão (Ajustes → Tela → <b>Contador de FPS</b>). Para religar, toque na engrenagem no topo do HUD e ative o switch. Os valores de resolução, filtros, sensibilidade e opacidade ficam no mesmo painel, em PT-BR.</p>
+        </details>
+        <details>
+          <summary>Posso mudar o tamanho e a posição dos botões?</summary>
+          <p>Sim: Ajustes → Controles → <b>Mover controles</b> abre o editor. Arraste cada controle (preso às bordas), ajuste o tamanho de 50 % a 150 % pelo slider e toque em <b>PRONTO</b>; <b>PADRÃO</b> restaura o layout Block Night. Layouts antigos do port base migram automaticamente.</p>
+        </details>
+        <details>
+          <summary>O toque no título não entra no jogo.</summary>
+          <p>No título, o jogo lê o START por tempo: <b>segure INICIAR por ~0,45–0,65 s</b>. Um toque curto (~0,1 s) é ignorado pelo próprio jogo original — não é bug do HUD.</p>
+        </details>
+        <details>
+          <summary>Atualizar o APK apaga meu save?</summary>
+          <p>Não. Instale por cima do mesmo pacote (<code>com.datfooldive.defjam</code>): o save (pasta <code>hdd</code> em <code>DefJam</code>) e o <code>settings.toml</code> são preservados. Para ver os padrões novos de uma versão, toque em <b>PADRÕES</b> em Ajustes.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <h4>Def Jam 2 PT-BR</h4>
+        <p>Port nativo Android arm64 do <b>Def Jam: Fight for NY</b> (Xbox, 2004), com HUD Block Night, visual Android PT-BR e otimizações — em cima do port livre PotatoRecomp/DefJam-FFNY-Android v1.4.</p>
+        <p><a href="https://github.com/keduzbyte/defjam2-ptbr-android">github.com/keduzbyte/defjam2-ptbr-android</a></p>
+      </div>
+      <div>
+        <h4>Projeto</h4>
+        <ul>
+          <li><a href="https://github.com/keduzbyte/defjam2-ptbr-android">Código-fonte</a></li>
+          <li><a href="https://github.com/keduzbyte/defjam2-ptbr-android/releases/latest">Releases e APK</a></li>
+          <li><a href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/docs/HUD-BLOCK.md">HUD Block Night</a></li>
+          <li><a href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/README-PROJETO.md">Documento técnico</a></li>
+          <li><a href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/CHANGELOG.md">Changelog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Guias</h4>
+        <ul>
+          <li><a href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/docs/INSTALAR-SEM-PC.md">Instalar sem PC</a></li>
+          <li><a href="https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/docs/HUD-BLOCK.md">Mapa do HUD e editor</a></li>
+          <li><a href="https://github.com/keduzbyte/defjam2-ptbr-android/issues">Problemas / sugestões</a></li>
+          <li><a href="https://github.com/keduzbyte/defjam2-ptbr-android/discussions">Discussões</a></li>
+        </ul>
+      </div>
+      <p class="legal"><b>Licença GPL-3.0</b> (herdada do port base). <em>Def Jam: Fight for NY</em> © 2004 Electronic Arts, desenvolvido por AKI Corporation. Este projeto não é afiliado nem endossado pela Electronic Arts e <b>não distribui arquivos do jogo</b>. Créditos: PotatoRecomp/DefJam-FFNY-Android, TGP482/XboxXBE-Recomp, SDL, glslang, toml++, Dear ImGui, VulkanMemoryAllocator. Feito com carinho no Brasil.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const btns = document.querySelectorAll('.copy');
+  btns.forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const el = document.querySelector(btn.dataset.copy);
+      if (!el) return;
+      const text = el.textContent.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        const old = btn.textContent; btn.textContent = 'Copiado!'; btn.classList.add('done');
+        setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, 1600);
+      } catch (e) { btn.textContent = 'Copie manualmente'; }
+    });
+  });
+})();
+</script>
+</body>
+</html>

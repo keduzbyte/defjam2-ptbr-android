@@ -1,0 +1,72 @@
+name: 🐞 Relatar um problema
+description: Algo não funcionou, travou ou apareceu estranho no Def Jam 2 PT-BR.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Valeu por testar! O Def Jam 2 PT-BR é validado no **moto g47 5G**; relatos de outros
+        aparelhos ajudam muito. Se possível, anexe uma captura de tela.
+  - type: input
+    id: aparelho
+    attributes:
+      label: Aparelho e Android
+      placeholder: "ex.: moto g47 5G (Android 16) · Samsung S23 (Android 15)"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU / driver Vulkan (se souber)
+      placeholder: "ex.: Mali-G57 MC2 · Adreno 740"
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do APK
+      placeholder: "ex.: 1.5-blocknight (code 2)"
+    validations:
+      required: true
+  - type: dropdown
+    id: dump
+    attributes:
+      label: Como está a ISO do jogo?
+      options:
+        - /storage/emulated/0/DefJam/defjam_ffny_usa.iso (ISO)
+        - Outra ISO .iso na pasta DefJam
+        - Árvore extraída (default.xbe + pastas)
+        - Ainda não coloquei a ISO
+        - Importei pelo botão "Import game"
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      description: O que você fez antes do problema aparecer?
+      placeholder: |
+        1. Abri o app
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: O que aconteceu e o que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (opcional)
+      description: |
+        Com ADB: `adb logcat -d -s defjam` e `/sdcard/DefJam/defjam.log`.
+        Sem PC: anexe o arquivo `defjam.log` da pasta `DefJam`.
+      render: shell
+  - type: checkboxes
+    id: checagens
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: Li o guia de instalação sem PC (docs/INSTALAR-SEM-PC.md)
+        - label: Conferi o SHA-256 do APK e o SHA-1 do dump

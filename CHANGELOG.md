@@ -75,11 +75,12 @@ Base: **PotatoRecomp/DefJam-FFNY-Android v1.4** (GPL-3.0). Dump USA (`default.xb
   -fomit-frame-pointer -fno-strict-aliasing -fsigned-char`, `NDEBUG`, fontes recompilados com
   `-O3`, `-Wl,--gc-sections` e páginas de 16 KB, mantendo NDK `30.0.16138531`, `compileSdk 36`
   e CMake `3.22.1`.
-- **README.md** reescrito como vitrine PT-BR (badges, baixar, sobre, HUD, capturas,
-  ajustes, desempenho, controles, dados do jogo, instalação, build, estrutura, créditos) com
-  banner (`docs/banner.png`) e as capturas novas `05_hud_blocknight_titulo.jpg` …
-  `13_thx_hud_blocknight.jpg`; as capturas 01–04 seguem documentadas como build base (HUD
-  anterior).
+- **README.md** reescrito como vitrine PT-BR (badges, botões de baixar/release/site, índice,
+  demonstração com GIF, destaques, capturas, HUD, ajustes, desempenho, controles, dados do
+  jogo, instalação, FAQ, site, build, estrutura, créditos) com banner (`docs/banner.png`) e
+  as capturas novas `05_hud_blocknight_titulo.jpg` … `16_hold_correr.jpg`; as capturas 01–04
+  seguem documentadas como build base (HUD anterior). O escopo do PT-BR fica explícito: HUD,
+  Ajustes e editor; os textos internos do jogo continuam em inglês nesta versão.
 
 ### Documentação e repositório
 
@@ -115,6 +116,30 @@ Base: **PotatoRecomp/DefJam-FFNY-Android v1.4** (GPL-3.0). Dump USA (`default.xb
 - **APK**: `apk/DefJam2-PTBR-v1.5-blocknight.apk`, SHA-256
   `3cfba9c07da4d1500896d750ceb6ac52b2773f51c05458b254594e7a752fd201` em
   `apk/DefJam2-PTBR-v1.5-blocknight.apk.sha256`; o APK base v1.4 saiu de `apk/`.
+
+### Vitrine no GitHub, demo e publicação (2026-12-22)
+
+- **Demo em GIF** (`docs/demo.gif`, 960×432, 7,75 s, 12 fps): gravação real no moto g47 5G
+  (`screenrecord` + toques ADB) — no título, SOCO, AGARRAR, stick MOVER e macros; INICIAR
+  entra no jogo e chega ao menu principal. Substitui o nosso `screenrecord`/`ffmpeg` palette.
+- **Capturas refeitas e novas** (2400×1080, `docs/screenshots/`): 07–12 refeitas **no título**
+  com o botão aceso (antes tinham pego diálogos de Autosave/Hard Disk do jogo), 13 agora é o
+  **THX real** (antes era a tela de licenças) e 14–16 são novas: CHUTE, stick CÂMERA e CORRER.
+- **Site GitHub Pages** (`docs/index.html`): página estática no tema Block Night — hero com
+  banner e botões de download, demo, cards de destaques, galeria de 16 capturas, passos de
+  instalação, dados/hashes, QA, stack, FAQ e rodapé; responsivo, sem dependências externas,
+  animações CSS com `prefers-reduced-motion`, botão de copiar SHA-256. Publicado em
+  <https://keduzbyte.github.io/defjam2-ptbr-android/> (Pages a partir de `main` / `/docs`).
+- **Guia sem PC** (`docs/INSTALAR-SEM-PC.md`): download do APK, instalação com Play Protect,
+  extração com ZArchiver, pasta `DefJam` ou importador **Import game** do app, permissões,
+  primeiro start e tabela de problemas comuns; hashes do ISO e do `default.xbe`.
+- **Card social** `docs/social-preview.png` (1280×640) e ícone `docs/icon.png` (432×432).
+- **Templates de issue** (`.github/ISSUE_TEMPLATE/`): `bug_report.yml` (aparelho, Android,
+  GPU, versão, dump, passos, log) e `funcionou.yml` ("funcionou no meu aparelho" com
+  checklist de compatibilidade); `config.yml` com links para Discussões, guia e site.
+- **Publicação**: repositório público `keduzbyte/defjam2-ptbr-android` (push de `main` e da
+  tag `v1.5-blocknight`), tópicos, descrição, Discussões habilitadas, site no campo
+  *website*; release **v1.5-blocknight** com o APK, o `.sha256`, o banner e o GIF anexados.
 
 ## [1.4-base] — 2026-12-22
 

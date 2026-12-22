@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 Dúvidas e conversa
+    url: https://github.com/keduzbyte/defjam2-ptbr-android/discussions
+    about: Perguntas, ideias e comentários sobre o port.
+  - name: 📲 Guia de instalação sem PC
+    url: https://github.com/keduzbyte/defjam2-ptbr-android/blob/main/docs/INSTALAR-SEM-PC.md
+    about: Passo a passo só com o celular, do download à ISO importada.
+  - name: 🌐 Site do projeto
+    url: https://keduzbyte.github.io/defjam2-ptbr-android/
+    about: Demonstração, capturas, destaques e download.

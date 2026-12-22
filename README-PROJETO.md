@@ -23,6 +23,12 @@ para C++ e roda num host nativo **Vulkan + SDL3**. Sem emulador.
 >   `1.5-blocknight` / code `2`, minSdk 29, targetSdk 36, label **Def Jam 2 PT-BR**;
 >   SHA-256 `3cfba9c07da4d1500896d750ceb6ac52b2773f51c05458b254594e7a752fd201`
 >   (`apk/DefJam2-PTBR-v1.5-blocknight.apk.sha256`).
+> - **Publicação**: repositório público
+>   [keduzbyte/defjam2-ptbr-android](https://github.com/keduzbyte/defjam2-ptbr-android),
+>   release [v1.5-blocknight](https://github.com/keduzbyte/defjam2-ptbr-android/releases/tag/v1.5-blocknight)
+>   e site em [keduzbyte.github.io/defjam2-ptbr-android](https://keduzbyte.github.io/defjam2-ptbr-android/);
+>   guia [INSTALAR-SEM-PC.md](docs/INSTALAR-SEM-PC.md), demo em GIF e templates de issue.
+>   **Escopo do PT-BR:** HUD, Ajustes e editor; os textos internos do jogo seguem em inglês.
 
 ## Base e dados
 
@@ -184,7 +190,10 @@ JAVA_HOME=~/.local/opt/jdk-21 ANDROID_HOME=~/.local/opt/android-sdk ./gradlew as
 - Capturas novas (2400×1080) em `docs/screenshots/`: `05_hud_blocknight_titulo.jpg`,
   `06_ajustes_ptbr.jpg`, `07_hold_agarrar.jpg`, `08_hold_soco.jpg`, `09_hold_iniciar.jpg`,
   `10_hold_mover.jpg`, `11_hold_macro_soco_forte.jpg`, `12_hold_dpad_direita.jpg`,
-  `13_thx_hud_blocknight.jpg`.
+  `13_thx_hud_blocknight.jpg`, `14_hold_chute.jpg`, `15_hold_camera.jpg`,
+  `16_hold_correr.jpg`. As capturas 07–12 foram **refeitas no título** (as primeiras tinham
+  pego diálogos de Autosave/Hard Disk do jogo) e 13 é o THX real (antes era a tela de
+  licenças); 14–16 são novas (CHUTE, stick CÂMERA, CORRER).
 
 ## Arquivos do repositório
 
@@ -196,9 +205,15 @@ LEIA-ME.txt             atalho curto
 LICENSE                 GPL-3.0 (herdada do upstream)
 docs/
   HUD-BLOCK.md          HUD Block Night: linguagem, mapa, animações, layout, editor, macros
+  INSTALAR-SEM-PC.md    guia passo a passo só pelo celular (download, ISO, import, problemas)
+  index.html            site do projeto (GitHub Pages, tema Block Night, responsivo)
   banner.png            banner do projeto (1600×500)
-  screenshots/          capturas 2400×1080 (01–04 build base; 05–13 build v1.5-blocknight)
+  demo.gif              gravação real no g47: HUD em ação no título → INICIAR → menu (960×432, 7,75 s)
+  icon.png              ícone do app (432×432) para README/site
+  social-preview.png    card 1280×640 para preview social / og:image
+  screenshots/          capturas 2400×1080 (01–04 build base; 05–16 build v1.5-blocknight)
 apk/                    DefJam2-PTBR-v1.5-blocknight.apk + .sha256
+.github/ISSUE_TEMPLATE/ bug_report.yml, funcionou.yml, config.yml
 app/                    Activity, SettingsDialog, LayoutEditor, TouchControls, Theme, huds e ícone
 native/                 host SDL3 + Vulkan + toque + JNI de ajustes
 src/                    código host do jogo (opções, cheats, input)
@@ -236,15 +251,21 @@ assets/                 default.xbe para o build (ignorado no git)
    longas; release com flags otimizadas.
 7. **Documentação pública**: README vitrine no padrão dos projetos anteriores, documento
    técnico próprio ([`docs/HUD-BLOCK.md`](docs/HUD-BLOCK.md)) e este `README-PROJETO.md` com
-   estado, caminhos e decisões; banner e capturas 05–13 feitas após a validação.
+   estado, caminhos e decisões; banner e capturas 05–16 feitas após a validação.
+8. **Vitrine e GitHub**: site estático em `docs/index.html` (GitHub Pages, tema Block Night,
+   sem dependências externas), demo em GIF gravado no aparelho (`docs/demo.gif`), guia
+   `docs/INSTALAR-SEM-PC.md`, card social `docs/social-preview.png`, templates de issue
+   (bug e "funcionou") e Discussões habilitadas. O README deixa explícito que o PT-BR cobre
+   HUD, Ajustes e editor — os textos internos do jogo ainda são em inglês.
 
 ## Próximos passos
 
 1. ~~Build + QA da leva~~ — feito em 2026-12-22 (v1.5-blocknight, APK + sha256 em `apk/`,
-   QA 41 PASS · 0 FAIL, capturas 05–13).
+   QA 41 PASS · 0 FAIL, capturas 05–16, demo em GIF).
 2. Medir FPS/fluidez do jogo no build novo (título/atração) e registrar em Desempenho.
-3. Publicar o repositório `keduzbyte/defjam2-ptbr-android` no GitHub (push, tag
-   `v1.5-blocknight` e release com o APK + SHA-256).
+3. ~~Publicar o repositório~~ — feito em 2026-12-22: `keduzbyte/defjam2-ptbr-android`
+   (público), release `v1.5-blocknight` com o APK + SHA-256, tópicos, Discussões e site
+   GitHub Pages em <https://keduzbyte.github.io/defjam2-ptbr-android/>; templates de issue.
 4. Depois: tradução dos textos internos do jogo (menus/cutscenes) — estudar
    `screens/screens.viv`, `fonts/fonts.viv` e o `cmfren.loc` (tradução francesa do disco) como
    referência de formato; otimização fina (PGO/afinagem) se necessário; CI.

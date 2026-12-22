@@ -15,6 +15,11 @@ APK v1.5-blocknight (25,6 MB, Android 10+, arm64-v8a, validado no moto g47 5G):
   SHA-256: 3cfba9c07da4d1500896d750ceb6ac52b2773f51c05458b254594e7a752fd201
 QA no g47: 41 PASS · 0 FAIL · 0 WARN (HUD nos 21 alvos, Ajustes PT-BR, sem crash).
 
+Site:  https://keduzbyte.github.io/defjam2-ptbr-android/
+Guia:  docs/INSTALAR-SEM-PC.md (instalar só pelo celular)
+Repo:  https://github.com/keduzbyte/defjam2-ptbr-android
+Escopo: HUD, Ajustes e editor em PT-BR; os textos internos do jogo seguem em inglês.
+
 O APK não traz o jogo: use o seu dump Xbox USA (default.xbe SHA-1
 4352dc8438bce03e792fab51e5cbf24ef492f770), de preferência como ISO em
 /sdcard/DefJam/defjam_ffny_usa.iso (ou os arquivos extraídos na pasta DefJam).

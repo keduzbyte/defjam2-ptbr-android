@@ -1,29 +1,41 @@
-# Def Jam: Fight for NY — Android nativo (PT-BR) · HUD Block Night
+# Def Jam 2 PT-BR — Android nativo (arm64) · HUD Block Night
 
-![Def Jam 2 PT-BR — Android nativo · HUD Block Night · 60 fps](docs/banner.png)
+![Def Jam 2 PT-BR — Android nativo · HUD Block Night](docs/banner.png)
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.5%20%C2%B7%20Block%20Night-c8e04a?style=flat-square">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-v1.5--blocknight-c8e04a?style=flat-square">
   <img alt="Android" src="https://img.shields.io/badge/Android-10%2B%20%C2%B7%20arm64--v8-3ddc84?style=flat-square&logo=android&logoColor=white">
-  <img alt="GPU" src="https://img.shields.io/badge/Vulkan-1.1%20%E2%9C%93%20Mali--G57-7aa2ff?style=flat-square">
+  <img alt="GPU" src="https://img.shields.io/badge/Vulkan-1.1%2B%20%C2%B7%20Mali--G57-7aa2ff?style=flat-square">
   <img alt="HUD" src="https://img.shields.io/badge/HUD-Block%20Night%20%C2%B7%20anima%20a%20cada%20toque-f2c14e?style=flat-square">
-  <img alt="PT-BR" src="https://img.shields.io/badge/PT--BR-painel%20%2B%20HUD-009c3b?style=flat-square">
+  <img alt="PT-BR" src="https://img.shields.io/badge/PT--BR-HUD%20%2B%20painel-009c3b?style=flat-square">
   <img alt="APK" src="https://img.shields.io/badge/APK-25%2C6%20MB%20%C2%B7%20sem%20emulador-ff9f43?style=flat-square">
   <img alt="QA" src="https://img.shields.io/badge/QA%20no%20g47-41%20PASS%20%C2%B7%200%20FAIL-3ddc84?style=flat-square">
   <img alt="Licença" src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-blue?style=flat-square">
   <img alt="Base" src="https://img.shields.io/badge/base-PotatoRecomp%20v1.4-8fe3ff?style=flat-square">
 </p>
 
-> ### ⬇️ Baixar agora
-> **[`apk/DefJam2-PTBR-v1.5-blocknight.apk`](apk/DefJam2-PTBR-v1.5-blocknight.apk)** · 25,6 MB · arm64 · Android 10+
-> · versão **1.5-blocknight** (code 2) · `com.datfooldive.defjam`
-> · SHA-256 em [`apk/DefJam2-PTBR-v1.5-blocknight.apk.sha256`](apk/DefJam2-PTBR-v1.5-blocknight.apk.sha256)
-> (`3cfba9c07da4d1500896d750ceb6ac52b2773f51c05458b254594e7a752fd201`)
+<p align="center">
+  <a href="https://github.com/keduzbyte/defjam2-ptbr-android/releases/latest/download/DefJam2-PTBR-v1.5-blocknight.apk"><img alt="Baixar APK" src="https://img.shields.io/badge/BAIXAR%20APK-25%2C6%20MB-ff9f43?style=for-the-badge&logo=android&logoColor=white"></a>
+  <a href="https://github.com/keduzbyte/defjam2-ptbr-android/releases/latest"><img alt="Release v1.5-blocknight" src="https://img.shields.io/badge/RELEASE-v1.5--blocknight-c8e04a?style=for-the-badge"></a>
+  <a href="https://keduzbyte.github.io/defjam2-ptbr-android/"><img alt="Site do projeto" src="https://img.shields.io/badge/SITE-GitHub%20Pages-7fd7ff?style=for-the-badge&logo=github&logoColor=white"></a>
+</p>
+
+> **APK pronto para baixar:**
+> **[`DefJam2-PTBR-v1.5-blocknight.apk`](https://github.com/keduzbyte/defjam2-ptbr-android/releases/latest/download/DefJam2-PTBR-v1.5-blocknight.apk)**
+> · 25,6 MB · arm64 · Android 10+ · versão **1.5-blocknight** (code 2) · `com.datfooldive.defjam`
+> · também em [`apk/`](apk/) e na [Release v1.5-blocknight](https://github.com/keduzbyte/defjam2-ptbr-android/releases/tag/v1.5-blocknight).
+> SHA-256 `3cfba9c07da4d1500896d750ceb6ac52b2773f51c05458b254594e7a752fd201`
+> ([`.sha256`](apk/DefJam2-PTBR-v1.5-blocknight.apk.sha256)).
 >
-> Validado no **moto g47 5G** (Dimensity 6100+, Mali-G57 MC2, 2400×1080, Android 16): boot
-> 3,5 s, HUD Block Night nos 21 alvos (animações em todos), Ajustes PT-BR abrindo/fechando,
-> **41 PASS · 0 FAIL** na bateria automatizada (`/tmp/opencode/defjam_qa.py`); sem crash,
-> FATAL ou erro da tag `defjam` no logcat.
+> Validado no **moto g47 5G** (Dimensity 6100+, Mali-G57 MC2, 2400×1080, Android 16): boot 3,5 s,
+> HUD Block Night com animação medida nos **21 alvos**, Ajustes PT-BR abrindo/fechando,
+> **41 PASS · 0 FAIL · 0 WARN** na bateria automatizada; sem FATAL, ANR ou erro `defjam` no logcat.
+
+> 📱 **Não tem PC?** Tem um guia passo a passo só para celular — baixar, extrair com ZArchiver,
+> importar a ISO pelo próprio app e resolver os avisos:
+> **[docs/INSTALAR-SEM-PC.md](docs/INSTALAR-SEM-PC.md)**.
+>
+> 🌐 **Site do projeto (GitHub Pages):** <https://keduzbyte.github.io/defjam2-ptbr-android/>
 
 **Def Jam: Fight for NY** (Xbox, USA 2004 — EA / AKI) rodando **nativo no Android, sem
 emulador**: o `default.xbe` é recompilado estaticamente para C++ e compilado para **arm64**;
@@ -38,7 +50,7 @@ v1.4 (GPL-3.0). Este projeto adiciona por cima:
   **PT-BR** — **zero letras A/B/X/Y/LB/RB do Xbox** na tela;
 - ✨ **Animação a cada toque** — mola de pressão com quique, pop do ícone, halo, **ripple com
   6 faíscas** saindo do dedo e arcos que aceleram quando o botão é segurado;
-- 🕹️ **Controles completos** — sticks esquerdo (mover) e direito (câmera fixa, flutuante ou
+- 🕹 **Controles completos** — sticks esquerdo (mover) e direito (câmera fixa, flutuante ou
   deslizar), D-pad de 4 setas, AGARRAR/CORRER/CHUTE/SOCO, PESADO/DEFENDER/ALVO,
   INICIAR/VOLTAR, engrenagem de ajustes e 3 **macros** (SOCO/CHUTE/AGARRAR FORTE);
 - ⚡ **Toque otimizado** — **20 % mais área de toque** que o desenho, entrega sem buffering
@@ -53,23 +65,137 @@ v1.4 (GPL-3.0). Este projeto adiciona por cima:
   moderno quando o driver oferece), layout do port original preservado, dump USA conferido
   por SHA-1 e build Linux reproduzível (NDK 30, `compileSdk 36`, CMake 3.22.1).
 
+> ℹ️ **Escopo do "PT-BR":** o HUD, o painel de Ajustes e o editor de layout 100 % em português.
+> Os **textos internos do jogo** (menus, diálogos e dublagem) continuam em inglês por
+> enquanto — a tradução do jogo em si é o próximo passo (veja
+> [Próximos passos em `README-PROJETO.md`](README-PROJETO.md#próximos-passos)).
+
 ---
 
-## 🎬 Sobre o projeto
+## 📑 Índice
+
+- [🎮 Demonstração](#-demonstração)
+- [✨ Destaques](#-destaques)
+- [📸 Capturas de tela](#-capturas-de-tela)
+- [📲 Como instalar](#-como-instalar)
+- [🌃 HUD Block Night](#-hud-block-night)
+- [🎛 Ajustes e editor de layout](#-ajustes-e-editor-de-layout)
+- [🕹 Controles](#-controles)
+- [⚡ Desempenho](#-desempenho)
+- [💾 Dados do jogo](#-dados-do-jogo)
+- [❓ Perguntas frequentes](#-perguntas-frequentes)
+- [🔗 Site e guia sem PC](#-site-e-guia-sem-pc)
+- [🛠 Compilar do fonte](#-compilar-do-fonte)
+- [📁 Estrutura](#-estrutura)
+- [🙏 Créditos e licença](#-créditos-e-licença)
+
+---
+
+## 🎮 Demonstração
+
+![Gameplay no moto g47 5G — título, toques no HUD Block Night (SOCO, AGARRAR, stick MOVER, macros) e INICIAR levando ao menu principal](docs/demo.gif)
+
+*Gravação real no **moto g47 5G** (2400×1080 → GIF 960×432): no título, toques em **SOCO**,
+**AGARRAR**, stick **MOVER** e macros **SOCO FORTE** / **AGARRAR FORTE**; depois **INICIAR**
+entra no jogo até o menu principal. Cada toque responde com mola, pop, halo e ripple.*
+
+---
+
+## ✨ Destaques
+
+| Recurso | O que faz |
+|---|---|
+| 🌃 **HUD "Block Night"** | 19 controles de vidro escuro `#0A141E` desenhados em tempo real no `Canvas` (vetorial/nítido em qualquer DPI): brilho no topo, aro de sombra, aro duplo de acento, **3 arcos de 44° girando**, ticks nos sticks (24, marco a cada 6), ícone branco com contorno e rótulo PT-BR. **Zero letras do controle Xbox** na tela. |
+| ✨ **Animação a cada toque** | Mola de pressão por controle (`v += ((alvo − p)·420 − v·30)·dt`), **pop do ícone** (+30 % / −18 %, 400 ms), **halo radial** na cor do acento, arcos que **aceleram de 1,2 para 3,8 rad/s** e **ripple de 430 ms** com anel, halo e **6 faíscas** na posição do dedo (pool de 12). |
+| 🎛 **Ajustes em PT-BR** | Painel próprio no tema escuro **Block Night** (obsidiana `#0B131C`, cantos de 7 dp, borda fina, ouro `#F2C14E`/gelo `#7FD7FF`, chips, sliders e switches próprios): **GRÁFICOS**, **DESEMPENHO**, **TELA**, **CONTROLES**, **EXTRAS** — tudo aplicado na hora e salvo em `settings.toml`. |
+| 🧭 **Editor de layout** | **Ajustes → Controles → Mover controles**: arraste cada controle (preso às bordas), slider de tamanho **50–150 %** (passo 5 %), **PADRÃO** e **PRONTO**; layouts antigos migram sozinhos (`kFormerUnits`). |
+| 🕹 **Controles completos + macros** | Sticks **MOVER** e **CÂMERA** (fixo, flutuante ou deslizar; sensibilidade 50–300 %), D-pad de 4 setas, AGARRAR/CORRER/CHUTE/SOCO, PESADO/DEFENDER/ALVO, INICIAR/VOLTAR e macros **SOCO/CHUTE/AGARRAR FORTE** (`LT+Y`, `LT+X`, `LT+A`, 230 ms). Até 10 dedos ao mesmo tempo. |
+| ⚡ **Toque otimizado** | `requestUnbufferedDispatch` no `ACTION_DOWN` (sem esperar batch do Android), **área de acerto ~20 % maior** que o desenho (×1,2 botões, ×1,14 setas, ×1,25 engrenagem, ×1,75 sticks) e **redraw só enquanto anima** — parado, o HUD não redesenha. |
+| 📱 **Visual oficial Android** | Nome **Def Jam 2 PT-BR** (`strings.xml`), ícone novo adaptativo + legado em todas as densidades, **contador de FPS desligado por padrão**, tela sempre ligada (`FLAG_KEEP_SCREEN_ON`) e rotação/tela cheia estáveis. |
+| 🔧 **Build nativo otimizado** | Release nos dois tipos de build (`-DCMAKE_BUILD_TYPE=Release` no Gradle e padrão do CMake): `-O3 -fomit-frame-pointer -fno-strict-aliasing -fsigned-char`, `NDEBUG`, fontes recompilados com `-O3`, `--gc-sections` e páginas de **16 KB** — NDK `30.0.16138531`, `compileSdk 36`, CMake `3.22.1`. |
+| ✅ **QA no aparelho real** | Bateria automatizada via ADB no moto g47 5G: **41 PASS · 0 FAIL · 0 WARN** — boot, Ajustes PT-BR, 21 alvos do HUD com diff de pixels na ROI, avanço START→A→B→START→A, varredura de logcat. |
+| 📦 **Sem emulador** | `default.xbe` (x86) recompilado estaticamente para C++ (19.315 funções, 740.683 instruções) e compilado em `libmain.so` arm64; Vulkan 1.1+; SDL3 3.4.16. Nada de BIOS, ROM ou camada de tradução. |
+
+---
+
+## 📸 Capturas de tela
+
+Todas as capturas do build **v1.5-blocknight** são do **moto g47 5G** em **2400×1080**:
 
 | | |
 |---|---|
-| **Jogo** | Def Jam: Fight for NY (Xbox, USA — title id `0x45410049`, 2004, EA / AKI) |
-| **Port base** | [PotatoRecomp/DefJam-FFNY-Android](https://github.com/PotatoRecomp/DefJam-FFNY-Android) v1.4 (GPL-3.0) |
-| **Recompilador** | [XboxXBE-Recomp](https://github.com/TGP482/XboxXBE-Recomp) (TGP482): `default.xbe` x86 → C++ estático |
-| **Aparelho / runtime** | Android 10+ (API 29), **arm64-v8a**, driver **Vulkan 1.1+**; janela/entrada/áudio SDL3; sem emulador |
-| **Pacote / nome** | `com.datfooldive.defjam` · **Def Jam 2 PT-BR** · `minSdk 29` · `targetSdk 36` (`compileSdk 36`) |
-| **Toolchain Linux** | NDK `30.0.16138531`, CMake `3.22.1`, AGP 8.10.1 / Gradle 8.11.1, JDK 17+ |
-| **Dump exigido** | Xbox **USA** (`default.xbe` com SHA-1 `4352dc8438bce03e792fab51e5cbf24ef492f770`) |
+| ![Título do jogo com o HUD Block Night: botões de vidro com rótulos em PT-BR e sem contador de FPS](docs/screenshots/05_hud_blocknight_titulo.jpg) **Título — HUD Block Night, sem FPS no canto** | ![Ajustes em PT-BR no tema escuro nativo, abas GRÁFICOS/DESEMPENHO/TELA/CONTROLES/EXTRAS](docs/screenshots/06_ajustes_ptbr.jpg) **Ajustes — PT-BR, tema escuro nativo** |
+| ![AGARRAR segurado no título: halo menta, anel aceso e pop do ícone](docs/screenshots/07_hold_agarrar.jpg) **AGARRAR segurado — halo + ripple + pop** | ![SOCO segurado: halo âmbar sobre o título](docs/screenshots/08_hold_soco.jpg) **SOCO segurado — âmbar aceso** |
+| ![INICIAR segurado no título, dourado aceso](docs/screenshots/09_hold_iniciar.jpg) **INICIAR segurado — começa o jogo** | ![Stick esquerdo MOVER arrastado: knob deslocado, feixe e halo](docs/screenshots/10_hold_mover.jpg) **Stick MOVER arrastado** |
+| ![Macro SOCO FORTE pressionado, selo de raio e halo laranja](docs/screenshots/11_hold_macro_soco_forte.jpg) **Macro SOCO FORTE — selo de raio** | ![Seta direita do D-pad pressionada, chevron aceso e halo](docs/screenshots/12_hold_dpad_direita.jpg) **D-pad — seta direita** |
+| ![Botão CHUTE pressionado: gelo, halo e pop](docs/screenshots/14_hold_chute.jpg) **CHUTE segurado — gelo aceso** | ![Stick direito CÂMERA arrastado: knob deslocado e halo](docs/screenshots/15_hold_camera.jpg) **Stick CÂMERA arrastado** |
+| ![Botão CORRER pressionado: violeta, halo e chevron duplo](docs/screenshots/16_hold_correr.jpg) **CORRER segurado — violeta aceso** | ![Logo THX Game com o HUD Block Night por cima](docs/screenshots/13_thx_hud_blocknight.jpg) **THX (abertura) com o HUD novo** |
 
-O APK **não** inclui nenhum arquivo do jogo: você precisa da sua cópia legal do disco Xbox
-USA (ISO ou `default.xbe` + pastas). O app procura o jogo em `/storage/emulated/0/DefJam`
-(ou na raiz do cartão SD) e começa a rodar assim que o encontra.
+<details>
+<summary><b>Build base — HUD anterior (antes, para comparação)</b></summary>
+
+| | |
+|---|---|
+| ![Título do jogo com o HUD base: botões com letras A/B/X/Y/LT/RT e contador de 59 FPS](docs/screenshots/01_titulo_hud.jpg) **Título — HUD base (59 FPS)** | ![Painel de ajustes do build base em inglês, estilo ImGui, resolução 65% (1560x702)](docs/screenshots/02_ajustes_base.jpg) **Ajustes do build base (inglês, 65 %)** |
+| ![Intro do jogo com o HUD base por cima](docs/screenshots/03_intro_com_hud.jpg) **Intro com o HUD base** | ![Atração no jogo com o HUD base, 31 FPS](docs/screenshots/04_atracao.jpg) **Atração — HUD base (31 FPS)** |
+
+</details>
+
+---
+
+## 📲 Como instalar
+
+Requisitos: **Android 10 (API 29) ou mais novo**, **arm64-v8a** e driver **Vulkan 1.1+**.
+O **APK não inclui os arquivos do jogo** — você usa a sua cópia do dump Xbox USA.
+
+1. Baixe o APK [`apk/DefJam2-PTBR-v1.5-blocknight.apk`](apk/DefJam2-PTBR-v1.5-blocknight.apk)
+   (ou direto da [release](https://github.com/keduzbyte/defjam2-ptbr-android/releases/latest/download/DefJam2-PTBR-v1.5-blocknight.apk))
+   e instale no celular. No aviso de segurança → **Baixar mesmo assim** → **Instalar**; se o
+   Play Protect reclamar → **Mais detalhes** → **Instalar mesmo assim** (APK debug-assinado,
+   como o port base).
+2. Abra o app e permita **acesso a todos os arquivos** quando ele pedir (necessário para ler
+   a pasta `DefJam`; no Android 10, a permissão de armazenamento).
+3. Copie o seu dump para **`/storage/emulated/0/DefJam/defjam_ffny_usa.iso`** (ou os
+   arquivos extraídos com `default.xbe` + pastas). O app cria a pasta e começa o jogo assim
+   que encontra os arquivos.
+4. O jogo abre no THX → intro → título **Press START**; segure o **INICIAR** por ~0,45–0,65 s
+   para entrar (um toque curto de ~100 ms não é lido pelo jogo no título).
+
+> 📱 **Só tem o celular?** O guia **[docs/INSTALAR-SEM-PC.md](docs/INSTALAR-SEM-PC.md)** mostra
+> como baixar, extrair com ZArchiver, usar o botão **Import game** do app (que copia a ISO
+> escolhida para a pasta `DefJam`), resolver os avisos em inglês herdados do port base e
+> conferir o SHA-1 do dump.
+
+### Pelo PC via ADB
+
+```sh
+ADB=~/.local/opt/platform-tools/adb   # ou "adb" no PATH
+SERIAL=SEU_SERIAL                       # adb devices
+
+$ADB -s $SERIAL install -r apk/DefJam2-PTBR-v1.5-blocknight.apk
+$ADB -s $SERIAL shell mkdir -p /sdcard/DefJam
+$ADB -s $SERIAL push "Def Jam - Fight for NY (USA).xiso.iso" /sdcard/DefJam/defjam_ffny_usa.iso
+$ADB -s $SERIAL shell am start -n com.datfooldive.defjam/.DefJamActivity
+```
+
+> `adb install` reclamando de verificação? Rode antes
+> `adb shell settings put global verifier_verify_adb_installs 0` e depois
+> `adb shell settings delete global verifier_verify_adb_installs`.
+
+> O APK é **debug-assinado** (como o upstream). Se já tiver o "Def Jam Android" do
+> upstream instalado com outra assinatura, desinstale antes. Atualizando por cima
+> (`install -r`), o save em `/sdcard/DefJam` e o `settings.toml` são preservados; para ver os
+> padrões novos (contador de FPS desligado etc.) toque em **PADRÕES** em Ajustes ou limpe os
+> dados do app.
+
+### Compatibilidade
+
+| | |
+|---|---|
+| **Aparelho validado** | moto g47 5G (`ZF525PBKDV`) — MediaTek Dimensity 6100+, Mali-G57 MC2, 2400×1080, Android 16 (SDK 36), sem root |
+| **Mínimo** | Android 10 (API 29), **arm64-v8a**, driver **Vulkan 1.1+** |
+| **Pacote / versão** | `com.datfooldive.defjam` · `1.5-blocknight` (code 2) · `minSdk 29` · `targetSdk 36` · label **Def Jam 2 PT-BR** |
+| **Outros aparelhos** | funcionam em tese com Vulkan 1.1+; ainda **não validados** nesta release — relate o seu em [Issues](https://github.com/keduzbyte/defjam2-ptbr-android/issues) ou [Discussions](https://github.com/keduzbyte/defjam2-ptbr-android/discussions) |
 
 ---
 
@@ -78,19 +204,16 @@ USA (ISO ou `default.xbe` + pastas). O app procura o jogo em `/storage/emulated/
 Documento completo (paleta, anatomia, animações, tabela de todos os controles, layout,
 editor, sticks, macros e integração): **[`docs/HUD-BLOCK.md`](docs/HUD-BLOCK.md)**.
 
-Resumo da linguagem visual:
-
-- **Vidro + aço + cor por ação**: cada controle é um pequeno instrumento — vidro
-  `rgba(10, 20, 30, ~0,9)` com brilho no topo, aro de sombra preto, aro de acento duplo, três
-  arcos de 44° girando a cada 120°, ticks nos sticks (24, com marco a cada 6) e ícone branco
-  com contorno escuro.
+- **Vidro + aço + cor por ação**: vidro `rgba(10, 20, 30, ~0,9)` com brilho no topo, aro de
+  sombra preto, aro de acento duplo, três arcos de 44° girando a cada 120°, ticks nos sticks
+  (24, com marco a cada 6) e ícone branco com contorno escuro.
 - **Ícones próprios** (`hud_*.png` 512×512, gerados por [`tools/hud_icons.py`](tools/hud_icons.py)
-  a partir de formas vetoriais): luva (SOCO), tênis (CHUTE), mão (AGARRAR), chevron duplo
-  (CORRER), escudo (DEFENDER), raio (PESADO e selo dos macros), mira (ALVO), play (INICIAR),
-  seta (VOLTAR), engrenagem (AJUSTES).
+  a partir de [`tools/controls_art.py`](tools/controls_art.py)): luva (SOCO), tênis (CHUTE),
+  mão (AGARRAR), chevron duplo (CORRER), escudo (DEFENDER), raio (PESADO e selo dos macros),
+  mira (ALVO), play (INICIAR), seta (VOLTAR), engrenagem (AJUSTES).
 - **Rótulos PT-BR**: `AGARRAR`, `CORRER`, `CHUTE`, `SOCO`, `PESADO`, `DEFENDER`, `ALVO`,
   `INICIAR`, `VOLTAR`, `SOCO FORTE`, `CHUTE FORTE`, `AGARRAR FORTE` — nada de letras do
-  controle Xbox no HUD.
+  controle Xbox no HUD. Os macros (nomes longos) quebram em duas linhas.
 - **Movimento**: a cada toque, mola de pressão (o disco encolhe e o aro acende), pop do
   ícone, halo e ripple de 430 ms com anel + 6 faíscas na cor do controle; segurando, os arcos
   e ticks aceleram (`1,2 → 3,8 rad/s`). Parado, a view não redesenha.
@@ -121,37 +244,7 @@ respondem a toque neste HUD.
 
 ---
 
-## 📸 Capturas
-
-### Build base — HUD anterior (`ctl_*.png`)
-
-As quatro capturas abaixo são do **build base** (Linux, moto g47 5G, 2400×1080): mostram o
-HUD anterior, com letras de botão do Xbox e o painel de ajustes em inglês. Servem de
-referência do antes.
-
-| | |
-|---|---|
-| ![Título do jogo com o HUD base: 59 FPS, botões com letras A/B/X/Y/LT/RT e macros LT+Y/LT+X/LT+A](docs/screenshots/01_titulo_hud.jpg) **Título — HUD base (59 FPS)** | ![Painel de ajustes do build base em inglês, estilo ImGui, resolução 65% (1560x702)](docs/screenshots/02_ajustes_base.jpg) **Ajustes do build base (inglês, 65%)** |
-| ![Intro do jogo com o HUD base por cima](docs/screenshots/03_intro_com_hud.jpg) **Intro com o HUD base** | ![Atração no jogo com o HUD base, 31 FPS](docs/screenshots/04_atracao.jpg) **Atração — HUD base (31 FPS)** |
-
-### Capturas do build novo — HUD Block Night
-
-Capturas do build **v1.5-blocknight** no moto g47 5G (2400×1080), feitas na bateria de QA:
-
-| | |
-|---|---|
-| ![Título do jogo com o HUD Block Night: botões de vidro com ações em PT-BR e sem contador de FPS](docs/screenshots/05_hud_blocknight_titulo.jpg) **Título — HUD Block Night, sem FPS no canto** | ![Ajustes em PT-BR no tema escuro obsidiana/ouro](docs/screenshots/06_ajustes_ptbr.jpg) **Ajustes — PT-BR, tema escuro nativo** |
-| ![AGARRAR segurado: halo verde, anel e ícone ampliado](docs/screenshots/07_hold_agarrar.jpg) **AGARRAR segurado — halo + ripple + pop** | ![SOCO segurado: halo âmbar sobre os personagens](docs/screenshots/08_hold_soco.jpg) **SOCO segurado — âmbar aceso** |
-| ![INICIAR segurado no título, botão dourado aceso](docs/screenshots/09_hold_iniciar.jpg) **INICIAR segurado — começa o jogo** | ![Stick esquerdo arrastado: knob deslocado com halo e feixe](docs/screenshots/10_hold_mover.jpg) **Stick MOVER arrastado** |
-| ![Macro SOCO FORTE pressionado com selo de raio](docs/screenshots/11_hold_macro_soco_forte.jpg) **Macro SOCO FORTE** | ![Seta direita do D-pad pressionada](docs/screenshots/12_hold_dpad_direita.jpg) **D-pad — seta direita** |
-
-Também: [`13_thx_hud_blocknight.jpg`](docs/screenshots/13_thx_hud_blocknight.jpg) (THX com o
-HUD novo), e as sete demais capturas de pressão em `docs/screenshots/` (fonte das capturas:
-`/tmp/opencode/defjam_qa/hold_*.png`).
-
----
-
-## ⚙️ Ajustes
+## 🎛 Ajustes e editor de layout
 
 A engrenagem no topo central abre o **painel de ajustes** (`SettingsDialog.java`), desenhado
 pelo app sobre o jogo (que continua rodando atrás), no **tema escuro nativo "Block Night"**
@@ -171,10 +264,6 @@ o dedo. O rodapé diz **As mudanças são salvas na hora** e traz **VOLTAR** e *
 | **CONTROLES** | **OPACIDADE DOS BOTÕES** (20–100 %), **STICK DIREITO** (FLUTUANTE, FIXO ou DESLIZAR), **SENSIBILIDADE DA CÂMERA** (50–300 %) e **MOVER CONTROLES** (abre o editor) |
 | **EXTRAS** | **DESBLOQUEAR TUDO**, **DESBLOQUEAR ITENS**, **PONTOS DE DESENVOLVIMENTO INFINITOS**, **DINHEIRO INFINITO** e **DEFESA PERFEITA** — mantidos pelo port e salvos nas configurações |
 
-Configurações fixas do build: nome **Def Jam 2 PT-BR**, pacote `com.datfooldive.defjam`,
-`minSdk 29` (Android 10), `targetSdk 36`, `compileSdk 36`, NDK `30.0.16138531`, CMake
-`3.22.1`.
-
 ### Editor de layout
 
 **Ajustes → Controles → Mover controles**: o painel fecha, os controles ficam por cima do
@@ -186,43 +275,7 @@ em y=0,090, D-pad em 0,393) são migrados automaticamente para as posições nov
 
 ---
 
-## ⚡ Desempenho
-
-O que já foi **medido no build base** no **moto g47 5G** (Android 16, 2400×1080,
-Mali-G57 MC2, 20 threads):
-
-- título **Def Jam FIGHT FOR NY — Press START** a **59–60 FPS** (log do port: Vulkan
-  1.3.219; *widescreen* 1,6667, convidado 640×480, back buffer 2400×1080, áudio SDL3 48 kHz
-  estéreo);
-- intro/atração com a câmera da cidade a **31 FPS** (mesma cena do `04_atracao.jpg`);
-- dump USA reconhecido por SHA-1 (`4352dc84…`) direto de
-  `/sdcard/DefJam/defjam_ffny_usa.iso`.
-
-O que este build novo faz pela fluidez e pela bateria:
-
-- **Toque sem buffering** (`requestUnbufferedDispatch` no `ACTION_DOWN`) — o pressionar
-  chega ao jogo no mesmo quadro, sem esperar o *batch* do Android.
-- **Redraw só enquanto anima** — molas, pop e ripples rodam até assentar (≤ ~0,43 s); depois
-  a view para de invalidar. Segurar um botão já assentado não redesenha nada.
-- **Área de toque +20 %** (raios de acerto 1,2× para botões, 1,14× para setas, 1,25× para a
-  engrenagem e 1,75× para os sticks) — menos toques perdidos, sem aumentar o tamanho visual.
-- **Contador de FPS desligado por padrão** — sem texto sobreposto nem redesenho do contador
-  no canto; pode ser religado na aba Tela.
-- **Tela sempre ligada** durante o jogo (`FLAG_KEEP_SCREEN_ON` na janela; não segura a tela
-  quando o app vai para segundo plano).
-- **Compilação nativa otimizada nos dois tipos de build**: o Gradle passa
-  `-DCMAKE_BUILD_TYPE=Release` (e o CMake usa Release por padrão), com `-O3
-  -fomit-frame-pointer -fno-strict-aliasing -fsigned-char`, `NDEBUG`, fontes recompilados em
-  `-O3`, `--gc-sections` no link e páginas de 16 KB — via NDK `30.0.16138531`, `compileSdk 36`
-  e CMake `3.22.1`.
-
-O build **v1.5-blocknight** foi validado no moto g47 5G (QA 41 PASS · 0 FAIL · 0 WARN, sem
-FATAL/ANR/erro `defjam` no logcat); o contador foi conferido **desligado** no título. Uma
-medição dedicada de FPS (título/atração) do build novo ainda não foi registrada.
-
----
-
-## 🎮 Controles
+## 🕹 Controles
 
 | Toque | O que faz |
 |---|---|
@@ -253,10 +306,46 @@ Detalhes de cada interação, animação e constante: [`docs/HUD-BLOCK.md`](docs
 
 ---
 
-## 📥 Dados do jogo (o APK não traz arquivos da EA)
+## ⚡ Desempenho
 
-Você precisa da sua cópia do **Def Jam: Fight for NY do Xbox USA** (title id
-`0x45410049`):
+O que já foi **medido no build base** no **moto g47 5G** (Android 16, 2400×1080,
+Mali-G57 MC2, 20 threads):
+
+- título **Def Jam FIGHT FOR NY — Press START** a **59–60 FPS** (log do port: Vulkan
+  1.3.219; *widescreen* 1,6667, convidado 640×480, back buffer 2400×1080, áudio SDL3 48 kHz
+  estéreo);
+- intro/atração com a câmera da cidade a **31 FPS** (mesma cena do `04_atracao.jpg`);
+- dump USA reconhecido por SHA-1 (`4352dc84…`) direto de
+  `/sdcard/DefJam/defjam_ffny_usa.iso`.
+
+O que este build novo faz pela fluidez e pela bateria:
+
+- **Toque sem buffering** (`requestUnbufferedDispatch` no `ACTION_DOWN`) — o pressionar
+  chega ao jogo no mesmo quadro, sem esperar o *batch* do Android.
+- **Redraw só enquanto anima** — molas, pop e ripples rodam até assentar (≤ ~0,43 s); depois
+  a view para de invalidar. Segurar um botão já assentado não redesenha nada.
+- **Área de toque +20 %** (raios de acerto 1,2× para botões, 1,14× para setas, 1,25× para a
+  engrenagem e 1,75× para os sticks) — menos toques perdidos, sem aumentar o tamanho visual.
+- **Contador de FPS desligado por padrão** — sem texto sobreposto nem redesenho do contador
+  no canto; pode ser religado na aba Tela.
+- **Tela sempre ligada** durante o jogo (`FLAG_KEEP_SCREEN_ON` na janela; não segura a tela
+  quando o app vai para segundo plano).
+- **Compilação nativa otimizada nos dois tipos de build**: o Gradle passa
+  `-DCMAKE_BUILD_TYPE=Release` (e o CMake usa Release por padrão), com `-O3
+  -fomit-frame-pointer -fno-strict-aliasing -fsigned-char`, `NDEBUG`, fontes recompilados em
+  `-O3`, `--gc-sections` no link e páginas de 16 KB — via NDK `30.0.16138531`,
+  `compileSdk 36` e CMake `3.22.1`.
+
+O build **v1.5-blocknight** foi validado no moto g47 5G (QA 41 PASS · 0 FAIL · 0 WARN, sem
+FATAL/ANR/erro `defjam` no logcat); o contador foi conferido **desligado** no título. Uma
+medição dedicada de FPS (título/atração) do build novo ainda não foi registrada.
+
+---
+
+## 💾 Dados do jogo
+
+O APK **não** traz arquivos da EA: você precisa da sua cópia do **Def Jam: Fight for NY do
+Xbox USA** (title id `0x45410049`):
 
 - **ISO (XISO)** `Def Jam - Fight for NY (USA).xiso.iso` — 3.023.831.040 B
   (`Def Jam - Fight for NY (USA).iso`); copie como **`/sdcard/DefJam/defjam_ffny_usa.iso`**
@@ -268,6 +357,11 @@ Você precisa da sua cópia do **Def Jam: Fight for NY do Xbox USA** (title id
   `4352dc8438bce03e792fab51e5cbf24ef492f770`** — o app confere esse hash e o mesmo dump foi
   usado na recompilação.
 
+| Arquivo | Tamanho | SHA-1 |
+|---|---|---|
+| `Def Jam - Fight for NY (USA).xiso.iso` | 3.023.831.040 B (≈ 2,81 GiB) | `213529352df683119876075c5eec76e21c83a873` |
+| `default.xbe` (dentro do dump) | 3.284.992 B | `4352dc8438bce03e792fab51e5cbf24ef492f770` |
+
 O app procura o jogo em `/storage/emulated/0/DefJam`, `/sdcard/DefJam`, na pasta `DefJam`
 de cartões SD montados e na pasta privada do app
 (`Android/data/com.datfooldive.defjam/files/assets`). Os saves (`hdd`) ficam na pasta do
@@ -275,48 +369,81 @@ jogo, ao lado dos arquivos, então desinstalar o app **não** apaga o progresso.
 `settings.toml` fica na pasta privada do app. Erros e crashes vão para `defjam.log` na pasta
 `DefJam`; no release, as linhas de erro também saem em `adb logcat -s defjam`.
 
----
-
-## 📲 Como instalar
-
-Requisitos: **Android 10 (API 29) ou mais novo**, **arm64-v8a** e driver **Vulkan 1.1+**.
-
-1. Baixe o APK [`apk/DefJam2-PTBR-v1.5-blocknight.apk`](apk/DefJam2-PTBR-v1.5-blocknight.apk)
-   e instale no celular. No aviso de segurança → **Baixar mesmo assim** → **Instalar**; se o
-   Play Protect reclamar → **Mais detalhes** → **Instalar sem análise**.
-2. Abra o app e permita **acesso a todos os arquivos** quando ele pedir (necessário para
-   ler a pasta `DefJam`; no Android 10, a permissão de armazenamento).
-3. Copie o seu dump para **`/storage/emulated/0/DefJam/defjam_ffny_usa.iso`** (ou os
-   arquivos extraídos com `default.xbe` + pastas). O app cria a pasta e começa o jogo assim
-   que encontra os arquivos.
-4. O jogo abre no THX → intro → título **Press START**; segure o **INICIAR** por ~0,45 s
-   para entrar (um toque curto de ~100 ms não é lido pelo jogo no título).
-
-### Pelo PC via ADB
-
-```sh
-ADB=~/.local/opt/platform-tools/adb   # ou "adb" no PATH
-SERIAL=SEU_SERIAL                       # adb devices
-
-$ADB -s $SERIAL install -r apk/DefJam2-PTBR-v1.5-blocknight.apk
-$ADB -s $SERIAL shell mkdir -p /sdcard/DefJam
-$ADB -s $SERIAL push "Def Jam - Fight for NY (USA).xiso.iso" /sdcard/DefJam/defjam_ffny_usa.iso
-$ADB -s $SERIAL shell am start -n com.datfooldive.defjam/.DefJamActivity
-```
-
-> `adb install` reclamando de verificação? Rode antes
-> `adb shell settings put global verifier_verify_adb_installs 0` e depois
-> `adb shell settings delete global verifier_verify_adb_installs`.
-
-> O APK é **debug-assinado** (como o upstream). Se já tiver o "Def Jam Android" do
-> upstream instalado com outra assinatura, desinstale antes. Atualizando por cima
-> (`install -r`), o save em `/sdcard/DefJam` e o `settings.toml` são preservados; para ver os
-> padrões novos (contador de FPS desligado etc.) toque em **PADRÕES** em Ajustes ou limpe os
-> dados do app.
+**Sem PC:** o botão **Import game** do app abre o seletor de arquivos do Android e copia a
+ISO escolhida (terminada em `.iso`) para `/storage/emulated/0/DefJam/`, validando que é uma
+imagem de Xbox — veja [`docs/INSTALAR-SEM-PC.md`](docs/INSTALAR-SEM-PC.md).
 
 ---
 
-## 🔧 Compilar do fonte
+## ❓ Perguntas frequentes
+
+<details>
+<summary><b>É emulador?</b></summary>
+
+Não. O `default.xbe` (x86) é recompilado estaticamente para C++ e compilado como biblioteca
+nativa `arm64-v8a` (`libmain.so`), com render Vulkan e SDL3 — sem BIOS, ROM ou camada de
+tradução em tempo de execução.
+
+</details>
+
+<details>
+<summary><b>O APK já tem o jogo?</b></summary>
+
+Não. O APK tem 25,6 MB e inclui só o port (código, HUD e ícones). Os arquivos do jogo
+(EA/AKI) não são distribuídos: use a sua ISO do Xbox USA, cujo `default.xbe` tem SHA-1
+`4352dc84…`.
+
+</details>
+
+<details>
+<summary><b>Funciona em qualquer Android?</b></summary>
+
+Precisa de Android 10 (API 29)+, CPU **arm64-v8a** e **Vulkan 1.1+**. O aparelho validado
+nesta release é o **moto g47 5G**; outros aparelhos com Vulkan 1.1+ devem funcionar, mas
+ainda não foram testados.
+
+</details>
+
+<details>
+<summary><b>O toque no título não entra no jogo</b></summary>
+
+No título, o jogo lê o START por tempo: **segure INICIAR por ~0,45–0,65 s**. Um toque curto
+(~0,1 s) é ignorado pelo próprio jogo original — não é bug do HUD.
+
+</details>
+
+<details>
+<summary><b>Como religar o contador de FPS? Como mexer no layout?</b></summary>
+
+Engrenagem (topo do HUD) → aba **TELA** → **CONTADOR DE FPS**. Para mover/redimensionar
+botões: **CONTROLES** → **MOVER CONTROLES**; **PADRÃO** restaura o layout Block Night.
+
+</details>
+
+<details>
+<summary><b>Atualizar o APK apaga meu save? E os textos do jogo são em PT-BR?</b></summary>
+
+O save (pasta `hdd` em `DefJam`) e o `settings.toml` são preservados ao instalar por cima do
+mesmo pacote. O **HUD, os Ajustes e o editor** são 100 % PT-BR; os **textos internos do
+jogo** (menus, diálogos, dublagem) continuam em inglês nesta versão — a tradução do jogo é o
+próximo passo do projeto.
+
+</details>
+
+---
+
+## 🔗 Site e guia sem PC
+
+- **Site do projeto:** <https://keduzbyte.github.io/defjam2-ptbr-android/> — vitrine com
+  demo em GIF, galeria, destaques, download e SHA-256 copiável (tema Block Night, responsivo).
+- **Guia sem PC:** [`docs/INSTALAR-SEM-PC.md`](docs/INSTALAR-SEM-PC.md) — do download à ISO
+  importada pelo próprio app, com ZArchiver, permissões e solução de problemas.
+- **Página do repositório:** <https://github.com/keduzbyte/defjam2-ptbr-android> ·
+  **release:** <https://github.com/keduzbyte/defjam2-ptbr-android/releases/tag/v1.5-blocknight>.
+
+---
+
+## 🛠 Compilar do fonte
 
 Tudo roda em **Linux**. Requisitos: `clang`, `cmake`, `ninja`, `git`, **JDK 17+**, Android
 SDK com **NDK `30.0.16138531`** e **CMake `3.22.1`** (`platforms;android-36`,
@@ -340,19 +467,20 @@ JAVA_HOME=~/.local/opt/jdk-21 ANDROID_HOME=~/.local/opt/android-sdk ./gradlew as
 ```
 
 `config/game.toml` é o do port Linux, com símbolos mapeados à mão — **mantenha, não
-regenere**. Para regerar os ícones do HUD (requer `rsvg-convert`):
+regenere**. Para regerar os ícones do HUD e o ícone do app (requer `rsvg-convert`):
 
 ```sh
-python3 tools/hud_icons.py     # app/src/main/res/drawable-nodpi/hud_*.png (512x512)
+python3 tools/hud_icons.py                 # app/src/main/res/drawable-nodpi/hud_*.png (512x512)
+/home/nullbyte/DevCaches/venv/bin/python tools/app_icon.py   # ícones do launcher (WebP adaptativo + legado)
 ```
 
-Build validado nesta máquina: `xbe_recomp` termina em segundos; Gradle
-`BUILD SUCCESSFUL` em ~3 min na primeira vez (compila `libmain.so` com NDK 30). Detalhes de
-ambiente, caminhos e decisões: [`README-PROJETO.md`](README-PROJETO.md).
+Build validado: `xbe_recomp` termina em segundos; Gradle `BUILD SUCCESSFUL` em ~1 min 40 s
+recompilando o nativo com `-O3` (~3 s incremental). Detalhes de ambiente, caminhos e
+decisões: [`README-PROJETO.md`](README-PROJETO.md).
 
 ---
 
-## 🗂️ Estrutura
+## 📁 Estrutura
 
 | Caminho | O que é |
 |---|---|
@@ -362,14 +490,15 @@ ambiente, caminhos e decisões: [`README-PROJETO.md`](README-PROJETO.md).
 | `sdk/` | runtime do XboxXBE-Recomp para Android |
 | `config/game.toml` | entrada do recompilador (símbolos do XBE USA) |
 | `tools/` | `hud_icons.py` (ícones do HUD), `app_icon.py` (ícone do app), `controls_art.py` (formas vetoriais), `host/` (recompilador para PC) |
-| `docs/` | [`HUD-BLOCK.md`](docs/HUD-BLOCK.md), `screenshots/` (capturas) |
-| `apk/` | APK final v1.5-blocknight + sha256 |
+| `docs/` | [`HUD-BLOCK.md`](docs/HUD-BLOCK.md), [`INSTALAR-SEM-PC.md`](docs/INSTALAR-SEM-PC.md), [`index.html`](docs/index.html) (site), `banner.png`, `demo.gif`, `icon.png`, `screenshots/` (capturas) |
+| `apk/` | APK final v1.5-blocknight + `.sha256` |
 | `origem/` | ISO/dump local (ignorado pelo git) |
 | `build.sh`, `gradlew`, `build.gradle`, `settings.gradle` | build Linux e Gradle (AGP 8.10.1 / Gradle 8.11.1) |
 
 Documentos: [`README-PROJETO.md`](README-PROJETO.md) (estado técnico, base, build,
 decisões), [`CHANGELOG.md`](CHANGELOG.md), [`docs/HUD-BLOCK.md`](docs/HUD-BLOCK.md),
-[`LEIA-ME.txt`](LEIA-ME.txt).
+[`docs/INSTALAR-SEM-PC.md`](docs/INSTALAR-SEM-PC.md), [`LEIA-ME.txt`](LEIA-ME.txt),
+[`LICENSE`](LICENSE).
 
 ---
 
@@ -384,8 +513,11 @@ decisões), [`CHANGELOG.md`](CHANGELOG.md), [`docs/HUD-BLOCK.md`](docs/HUD-BLOCK
 - [SDL](https://github.com/libsdl-org/SDL) 3.4.16, [glslang](https://github.com/KhronosGroup/glslang) 16,
   [toml++](https://github.com/marzer/tomlplusplus) 3.4, [Dear ImGui](https://github.com/ocornut/imgui) 1.91,
   [VulkanMemoryAllocator](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator).
-- HUD "Block Night", ícones `hud_*.png`, ajustes em PT-BR e documentação: este projeto.
+- HUD "Block Night", ícones `hud_*.png`, ajustes em PT-BR, editor, macros, otimizações de
+  toque/build e documentação: este projeto.
 
 **Licença:** [GPL-3.0](LICENSE) (herdada do port base). *Def Jam: Fight for NY* é © 2004
-Electronic Arts; desenvolvido por AKI Corporation. Este projeto não é afiliado nem
-endossado pela Electronic Arts e não distribui arquivos do jogo.
+Electronic Arts; desenvolvido por AKI Corporation. Este projeto **não** é afiliado nem
+endossado pela Electronic Arts e **não distribui arquivos do jogo**.
+
+<p align="center"><sub>Feito com carinho no Brasil · <a href="https://keduzbyte.github.io/defjam2-ptbr-android/">site</a> · <a href="https://github.com/keduzbyte/defjam2-ptbr-android/releases/latest">release</a></sub></p>
