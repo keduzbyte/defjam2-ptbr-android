@@ -1,0 +1,24 @@
+# ---- jogo (nunca versionar) ----
+origem/
+assets/*.xbe
+assets/*.iso
+*.xbe
+*.iso
+*.xiso
+
+# ---- código gerado da recompilação / builds ----
+generated/
+out/
+build/
+app/build/
+app/.cxx/
+.gradle/
+third_party/
+local.properties
+
+# ---- logs e temporários ----
+*.log
+*.bak
+*.orig
+*.rej
+.DS_Store
